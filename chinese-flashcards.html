@@ -1,0 +1,2325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>生词卡 · Chinese flashcards</title>
+<style>
+:root{
+  --paper:#E7EAE6;
+  --card:#FBFBF8;
+  --ink:#18222B;
+  --ink-2:#5E6C74;
+  --line:#CBD3CE;
+  --grid:#9FBDAA;
+  --seal:#B23A34;
+  --go:#2E6B52;
+  --han:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun","MS Mincho",serif;
+  --ui:"Avenir Next","Avenir","Segoe UI",system-ui,-apple-system,sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#141A1C; --card:#1C2326; --ink:#E8EDE9; --ink-2:#93A3A0;
+    --line:#2C3639; --grid:#3E5A4A; --seal:#D0564E; --go:#4E9C77;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#141A1C; --card:#1C2326; --ink:#E8EDE9; --ink-2:#93A3A0;
+  --line:#2C3639; --grid:#3E5A4A; --seal:#D0564E; --go:#4E9C77;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--ui);font-size:16px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+
+.wrap{max-width:600px;margin:0 auto;padding:0 18px 48px}
+
+/* ---------- header ---------- */
+header{
+  display:flex;align-items:center;gap:10px;
+  padding:14px 0 12px;border-bottom:1px solid var(--line);margin-bottom:22px;
+}
+.mark{
+  font-family:var(--han);font-size:1.05rem;font-weight:600;letter-spacing:.06em;
+  margin-right:auto;background:none;border:0;padding:4px 0;
+}
+.mark small{font-family:var(--ui);font-size:.72rem;letter-spacing:0;color:var(--ink-2);display:block;font-weight:500}
+.chip{
+  background:none;border:1px solid var(--line);border-radius:999px;
+  padding:5px 11px;font-size:.8rem;color:var(--ink-2);white-space:nowrap;
+}
+.chip:hover{border-color:var(--ink-2)}
+.chip b{color:var(--seal);font-weight:600}
+
+/* ---------- setup ---------- */
+h1{
+  font-family:var(--han);font-weight:600;
+  font-size:clamp(2rem,9vw,2.9rem);line-height:1.15;margin:8px 0 6px;
+}
+h1 span{display:block;font-family:var(--ui);font-size:.92rem;font-weight:500;color:var(--ink-2);letter-spacing:.01em;margin-top:8px}
+.field{margin:26px 0}
+.field > p{margin:0 0 10px;font-size:.9rem;color:var(--ink-2)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{
+  background:var(--card);border:1px solid var(--line);border-radius:4px;
+  padding:10px 14px;font-size:.93rem;display:flex;align-items:baseline;gap:8px;
+}
+.opt i{font-family:var(--han);font-style:normal;color:var(--ink-2);font-size:.95rem}
+.opt[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.opt[aria-pressed="true"] i{color:var(--go)}
+.opt:disabled{opacity:.4;cursor:not-allowed}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--card)}
+.seg button{background:none;border:0;padding:8px 16px;font-size:.9rem;color:var(--ink-2)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.start{
+  width:100%;margin-top:30px;background:var(--ink);color:var(--paper);
+  border:0;border-radius:4px;padding:16px;font-size:1.05rem;font-weight:600;
+  font-family:var(--han);letter-spacing:.08em;
+}
+.start:disabled{opacity:.35;cursor:not-allowed}
+.hint{font-size:.82rem;color:var(--ink-2);margin:12px 0 0;text-align:center}
+
+/* ---------- study ---------- */
+.meter{display:flex;align-items:center;gap:12px;font-size:.85rem;color:var(--ink-2);margin-bottom:14px}
+.meter .bar{flex:1;height:2px;background:var(--line);position:relative}
+.meter .bar i{position:absolute;inset:0 auto 0 0;background:var(--go);transition:width .25s ease}
+.meter b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+.timeup{color:var(--seal)}
+
+.card{
+  background:var(--card);border:1px solid var(--line);
+  min-height:340px;padding:34px 22px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;width:100%;
+  border-radius:2px;position:relative;
+}
+.card.flip{animation:flip .28s ease}
+@keyframes flip{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.card.flip{animation:none}}
+
+.prompt{font-size:clamp(1.5rem,6vw,2.1rem);line-height:1.3;font-weight:500;max-width:22ch}
+.tap{position:absolute;bottom:16px;left:0;right:0;font-size:.78rem;color:var(--ink-2)}
+.zhtap{cursor:pointer;border-radius:3px;padding:4px}
+.zhtap:hover{background:color-mix(in srgb,var(--grid) 14%,transparent)}
+
+.tians{display:flex;justify-content:center;margin-bottom:4px}
+.tian{
+  width:clamp(68px,19vw,92px);aspect-ratio:1;border:1px solid var(--grid);
+  margin-left:-1px;position:relative;display:flex;align-items:center;justify-content:center;
+}
+.tcol{display:flex;flex-direction:column;align-items:center;margin-left:-1px}
+.tcol:first-child{margin-left:0}
+.tcol .tian{margin-left:0}
+.emo{font-size:clamp(1.5rem,6.5vw,2rem);line-height:1;margin-top:8px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.cw{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;margin:0 1px 6px}
+.emo.solo{font-size:clamp(2.4rem,11vw,3.2rem);margin-top:0}
+.cw .emo.solo{font-size:clamp(1.6rem,7vw,2.1rem)}
+.listen{font-size:1.1rem;color:var(--ink-2);padding:18px 0}
+.cw .emo{font-size:clamp(1rem,4.4vw,1.35rem);margin-top:2px}
+.tian::before,.tian::after{
+  content:"";position:absolute;background-image:linear-gradient(to right,var(--grid) 55%,transparent 0);
+  background-size:7px 1px;
+}
+.tian::before{left:6%;right:6%;top:50%;height:1px}
+.tian::after{top:6%;bottom:6%;left:50%;width:1px;background-image:linear-gradient(to bottom,var(--grid) 55%,transparent 0);background-size:1px 7px}
+.tian span{font-family:var(--han);font-size:clamp(2.6rem,12vw,3.6rem);line-height:1;position:relative}
+
+.sentence{font-family:var(--han);font-size:clamp(1.7rem,7vw,2.3rem);line-height:1.5;max-width:16ch}
+.py{font-size:1.15rem;color:var(--go);margin-top:14px;font-weight:500}
+.gloss{font-size:1rem;color:var(--ink-2);margin-top:6px;max-width:26ch}
+
+.tools{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:8px;align-items:center}
+.tool{
+  background:none;border:1px solid var(--line);border-radius:3px;
+  height:40px;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:0 14px;font-size:.88rem;font-weight:500;color:var(--ink-2);
+}
+.tool svg{width:17px;height:17px;flex:none}
+.tool:hover{border-color:var(--ink-2);color:var(--ink)}
+.tool.say{color:var(--go);border-color:var(--go)}
+.tool.say:hover{background:var(--go);color:#fff}
+.tool.say:disabled{color:var(--ink-2);border-color:var(--line);cursor:not-allowed}
+.tool.say:disabled:hover{background:none;color:var(--ink-2)}
+.tool.flag{margin-left:auto;font-family:var(--han);font-weight:600;width:40px;padding:0;font-size:1.05rem}
+.tool.say #sayLabel{font-family:var(--han);font-size:1.02rem;font-weight:600}
+.saynote{margin:10px 0 0;font-size:.82rem;color:var(--seal);text-align:center}
+.tool.flag[aria-pressed="true"]{background:var(--seal);border-color:var(--seal);color:#fff}
+
+.grade{display:flex;gap:10px;margin-top:14px}
+.grade button{
+  flex:1;background:var(--card);border:1px solid var(--line);border-radius:3px;
+  padding:15px 8px;font-size:1rem;font-weight:500;
+}
+.grade .no{color:var(--seal);border-color:var(--seal)}
+.grade .yes{background:var(--go);border-color:var(--go);color:#fff}
+.grade{gap:6px}
+.grade button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;font-size:.95rem}
+.grade button small{font-size:.74rem;font-weight:400;opacity:.8;font-variant-numeric:tabular-nums}
+.grade .hard{color:var(--ink-2)}
+.grade .easy{color:var(--go);border-color:var(--go)}
+.counts{display:flex;gap:18px;margin:4px 0 0;font-size:.9rem;color:var(--ink-2);flex-wrap:wrap}
+.counts b{font-weight:600;font-variant-numeric:tabular-nums;margin-right:4px}
+.counts .cn b{color:#3E7CB1}.counts .cl b{color:var(--seal)}.counts .cd b{color:var(--go)}
+.layout{display:grid;grid-template-columns:52px 1fr;gap:8px 10px;align-items:center}
+.layout > span{font-size:.85rem;color:var(--ink-2)}
+.layout .seg button{padding:8px 12px}
+.layout .seg button i{font-family:var(--han);font-style:normal;margin-right:4px}
+.layoutnote{font-size:.8rem;color:var(--ink-2);margin:10px 0 0;min-height:1.2em}
+.layoutnote b{color:var(--ink);font-weight:600}
+.pybig{font-size:clamp(1.9rem,8vw,2.6rem);color:var(--go);font-weight:500;line-height:1.3;max-width:18ch}
+.stag{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;padding:1px 6px;border-radius:2px;border:1px solid currentColor}
+.stag.new{color:#3E7CB1}.stag.learning,.stag.relearning{color:var(--seal)}.stag.review{color:var(--go)}
+.nextup{font-size:.9rem;color:var(--ink-2);margin:-10px 0 22px}
+.grade button:active{transform:translateY(1px)}
+.kbd{margin-top:12px;font-size:.76rem;color:var(--ink-2);text-align:center}
+.kbd kbd{font-family:var(--ui);border:1px solid var(--line);border-radius:3px;padding:1px 5px;font-size:.72rem}
+
+/* ---------- done + list ---------- */
+h2{font-family:var(--han);font-size:1.5rem;font-weight:600;margin:0 0 4px}
+h2 + p{margin:0 0 22px;color:var(--ink-2);font-size:.9rem}
+.score{display:flex;gap:28px;padding:20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:24px}
+.score div{display:flex;flex-direction:column}
+.score b{font-size:2rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+.score small{font-size:.8rem;color:var(--ink-2);margin-top:4px}
+.score .r b{color:var(--seal)}
+
+.listhead{font-size:.85rem;color:var(--ink-2);margin:0 0 8px}
+ul.rows{list-style:none;margin:0 0 26px;padding:0;border-top:1px solid var(--line)}
+ul.rows li{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line)}
+ul.rows .zh{font-family:var(--han);font-size:1.3rem;min-width:0}
+ul.rows .meta{flex:1;min-width:0;font-size:.85rem;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ul.rows .meta em{font-style:normal;color:var(--go);margin-right:8px}
+ul.rows button{background:none;border:0;padding:6px;color:var(--ink-2);font-size:.95rem;font-family:var(--han)}
+ul.rows button:hover{color:var(--ink)}
+.empty{padding:34px 0;color:var(--ink-2);font-size:.92rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:26px}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.actions button{
+  background:var(--card);border:1px solid var(--line);border-radius:3px;
+  padding:13px 18px;font-size:.95rem;
+}
+.actions .primary{background:var(--ink);border-color:var(--ink);color:var(--paper);font-weight:500}
+
+/* ---------- settings ---------- */
+dialog{
+  border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:3px;padding:22px;max-width:380px;width:calc(100% - 36px);
+}
+dialog::backdrop{background:rgba(10,16,18,.45)}
+dialog h3{font-family:var(--han);margin:0 0 18px;font-size:1.2rem;font-weight:600}
+.row{margin-bottom:18px}
+.row label{display:block;font-size:.85rem;color:var(--ink-2);margin-bottom:6px}
+.row select,.row input[type=range]{width:100%}
+.row select{padding:8px;border:1px solid var(--line);border-radius:3px;background:var(--paper);color:var(--ink)}
+.row.inline{display:flex;align-items:center;gap:10px}
+.row.inline label{margin:0}
+.close{width:100%;background:var(--ink);color:var(--paper);border:0;border-radius:3px;padding:12px;font-weight:500}
+.test{width:100%;background:none;border:1px solid var(--go);color:var(--go);border-radius:3px;padding:11px;font-family:var(--han);font-size:.95rem}
+.test:hover{background:var(--go);color:#fff}
+.test.alt{border-color:var(--line);color:var(--ink-2);margin-top:8px;font-family:var(--ui);font-size:.88rem}
+.test.alt:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.diag{margin:10px 0 0;font-size:.78rem;color:var(--ink-2);line-height:1.5}
+.danger{background:none;border:0;color:var(--seal);font-size:.82rem;padding:10px 0 0;width:100%}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:0;margin:-8px 0 22px;border-bottom:1px solid var(--line)}
+.tabs button{
+  background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;
+  padding:10px 14px 9px;font-size:.92rem;color:var(--ink-2);display:flex;align-items:baseline;gap:7px;
+}
+.tabs button i{font-family:var(--han);font-style:normal;font-size:1rem}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--seal);font-weight:500}
+.tabs button[aria-selected="true"] i{color:var(--seal)}
+.card{padding-bottom:48px}
+
+/* ---------- pronunciation ---------- */
+.subnav{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:18px 0 22px;scrollbar-width:none}
+.subnav::-webkit-scrollbar{display:none}
+.subnav button{
+  flex:none;background:var(--card);border:1px solid var(--line);border-radius:999px;
+  padding:7px 13px;font-size:.86rem;color:var(--ink-2);display:flex;gap:6px;align-items:baseline;
+}
+.subnav button i{font-family:var(--han);font-style:normal}
+.subnav button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.lede{color:var(--ink-2);font-size:.93rem;margin:0 0 18px}
+.lede b{color:var(--ink);font-weight:600}
+h3.sh{font-family:var(--han);font-size:1.15rem;font-weight:600;margin:30px 0 4px;display:flex;align-items:baseline;gap:10px}
+h3.sh small{font-family:var(--ui);font-size:.8rem;font-weight:500;color:var(--ink-2)}
+h3.sh + p{margin:0 0 12px;color:var(--ink-2);font-size:.88rem}
+.callout{background:var(--card);border-left:3px solid var(--go);padding:12px 14px;font-size:.88rem;margin:14px 0;color:var(--ink)}
+.callout b{font-weight:600}
+
+.tones{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:520px){.tones{grid-template-columns:repeat(4,1fr)}}
+.tone{
+  background:var(--card);border:1px solid var(--line);border-radius:3px;padding:12px 12px 10px;
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;
+}
+.tone:hover{border-color:var(--go)}
+.tone svg{width:100%;height:56px;margin-bottom:4px}
+.tone svg .lv{stroke:var(--line);stroke-width:1}
+.tone svg .ct{stroke:var(--seal);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tone .n{font-size:.75rem;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
+.tone .big{font-size:1.5rem;font-weight:600;color:var(--go);line-height:1.2}
+.tone .big span{font-family:var(--han);color:var(--ink);font-weight:500;margin-left:6px;font-size:1.3rem}
+.tone .d{font-size:.8rem;color:var(--ink-2);line-height:1.35}
+.playall{margin-top:10px;background:none;border:1px solid var(--go);color:var(--go);border-radius:3px;padding:9px 14px;font-size:.88rem}
+.playall:hover{background:var(--go);color:#fff}
+
+.pairs{width:100%;border-collapse:collapse;font-size:.85rem;table-layout:fixed}
+.pairs th{font-weight:500;color:var(--ink-2);font-size:.75rem;padding:6px 2px;text-align:center}
+.pairs th.rh{text-align:left;width:34px}
+.pairs td{border:1px solid var(--line);padding:0;text-align:center;background:var(--card)}
+.pairs td button{background:none;border:0;width:100%;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.pairs td button:hover{background:color-mix(in srgb,var(--grid) 16%,transparent)}
+.pairs .zh{font-family:var(--han);font-size:1.05rem}
+.pairs .p{font-size:.7rem;color:var(--go)}
+.scrollx{overflow-x:auto;margin:0 -2px}
+
+.snd{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.snd li{display:grid;grid-template-columns:62px 1fr;gap:4px 12px;padding:12px 2px;border-bottom:1px solid var(--line);align-items:start}
+.snd .sym{font-size:1.45rem;font-weight:600;color:var(--seal);line-height:1.1;padding-top:2px}
+.snd .sym small{display:block;font-size:.68rem;font-weight:500;color:var(--ink-2);margin-top:3px;line-height:1.2}
+.snd .body{min-width:0}
+.snd .ex{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:5px}
+.exb{
+  background:var(--card);border:1px solid var(--line);border-radius:3px;padding:4px 9px;
+  display:inline-flex;align-items:baseline;gap:6px;font-size:.85rem;
+}
+.exb:hover{border-color:var(--go)}
+.exb .zh{font-family:var(--han);font-size:1.12rem}
+.exb .p{color:var(--go);font-weight:500}
+.exb .g{color:var(--ink-2);font-size:.78rem}
+.snd .like{font-size:.88rem}
+.snd .like b{font-weight:600}
+.snd .tip{font-size:.82rem;color:var(--ink-2);margin-top:2px}
+
+.rules{list-style:none;margin:0;padding:0;counter-reset:r}
+.rules li{padding:14px 0 14px 34px;border-bottom:1px solid var(--line);position:relative;font-size:.9rem}
+.rules li::before{counter-increment:r;content:counter(r);position:absolute;left:0;top:14px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:.75rem;display:flex;align-items:center;justify-content:center}
+.rules li b{font-weight:600}
+.rules .ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rules code{font-family:ui-monospace,Menlo,monospace;font-size:.85em;background:var(--card);border:1px solid var(--line);padding:0 4px;border-radius:2px}
+
+.sylbar{position:sticky;top:0;z-index:2;background:var(--paper);padding:10px 0 8px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.sylbar .row1{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sylbar .seg button{padding:6px 12px}
+.sylsearch{flex:1;min-width:120px;padding:7px 10px;border:1px solid var(--line);border-radius:3px;background:var(--card);color:var(--ink);font:inherit;font-size:.9rem}
+.initf{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.initf button{background:none;border:1px solid var(--line);border-radius:3px;padding:3px 8px;font-size:.8rem;color:var(--ink-2);min-width:32px}
+.initf button[aria-pressed="true"]{background:var(--seal);border-color:var(--seal);color:#fff}
+.syldetail{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.syldetail button{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+.syldetail button:hover:not(:disabled){border-color:var(--go)}
+.syldetail button:disabled{opacity:.35;cursor:default}
+.syldetail .zh{font-family:var(--han);font-size:1.5rem;line-height:1.2}
+.syldetail .p{color:var(--go);font-weight:600;font-size:.95rem}
+.syldetail .g{font-size:.7rem;color:var(--ink-2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sylgroup{margin-bottom:14px}
+.sylgroup h4{margin:0 0 6px;font-size:.8rem;font-weight:600;color:var(--ink-2)}
+.sylgroup h4 b{color:var(--seal);font-size:1rem;margin-right:6px}
+.sylgrid{display:flex;flex-wrap:wrap;gap:5px}
+.sylgrid button{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:5px 8px;font-size:.88rem;min-width:46px}
+.sylgrid button:hover{border-color:var(--go);color:var(--go)}
+.sylgrid button.on{background:var(--go);border-color:var(--go);color:#fff}
+.sylgrid button.miss{opacity:.35}
+.sylcount{font-size:.78rem;color:var(--ink-2);margin:6px 0 0}
+
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <button class="mark" id="home" type="button">生词卡<small>Chinese flashcards</small></button>
+  <button class="chip" id="openList" type="button">生词本 <b id="troubleCount">0</b></button>
+  <button class="chip" id="openSet" type="button">设置</button>
+</header>
+
+<nav class="tabs" id="tabs" role="tablist">
+  <button type="button" role="tab" data-tab="cards" aria-selected="true"><i>练习</i> Flashcards</button>
+  <button type="button" role="tab" data-tab="sounds" aria-selected="false"><i>发音</i> Pronunciation</button>
+</nav>
+
+<!-- ============ SETUP ============ -->
+<section id="setup">
+  <h1>练习<span>Pick what to drill and how long to go.</span></h1>
+
+  <div class="field">
+    <p>What to study</p>
+    <div class="opts" id="cats">
+      <button class="opt" type="button" data-cat="char" aria-pressed="true"><i>单字</i> Single characters</button>
+      <button class="opt" type="button" data-cat="word" aria-pressed="false"><i>词语</i> Words</button>
+      <button class="opt" type="button" data-cat="phrase" aria-pressed="false"><i>句子</i> Phrases</button>
+    </div>
+  </div>
+
+  <div class="field">
+    <p>Session length</p>
+    <div class="seg" id="modeSeg">
+      <button type="button" data-mode="due" aria-pressed="true">Due today</button>
+      <button type="button" data-mode="count" aria-pressed="false">By cards</button>
+      <button type="button" data-mode="time" aria-pressed="false">By time</button>
+    </div>
+    <div class="opts" id="amounts" style="margin-top:10px"></div>
+  </div>
+
+  <div class="field">
+    <p>Card layout</p>
+    <div class="layout" id="layout">
+      <span>Front</span>
+      <div class="seg" data-side="front">
+        <button type="button" data-f="en">English</button>
+        <button type="button" data-f="py">Pinyin</button>
+        <button type="button" data-f="zh"><i>汉</i>Characters</button>
+      </div>
+      <span>Back</span>
+      <div class="seg" data-side="back">
+        <button type="button" data-f="en">English</button>
+        <button type="button" data-f="py">Pinyin</button>
+        <button type="button" data-f="zh"><i>汉</i>Characters</button>
+      </div>
+    </div>
+    <p class="layoutnote" id="layoutNote"></p>
+  </div>
+
+  <div class="field" id="troubleField" hidden>
+    <div class="opts">
+      <button class="opt" type="button" id="troubleOnly" aria-pressed="false"><i>音</i> Only my flagged words</button>
+    </div>
+  </div>
+
+  <div class="counts" id="counts"></div>
+  <button class="start" id="start" type="button">开始</button>
+  <p class="hint" id="poolHint"></p>
+</section>
+
+<!-- ============ STUDY ============ -->
+<section id="study" hidden>
+  <div class="meter">
+    <span id="meterLabel">Card <b id="mDone">1</b> of <b id="mTotal">20</b></span>
+    <span class="bar"><i id="mBar" style="width:0%"></i></span>
+    <button class="chip" id="quit" type="button">End</button>
+  </div>
+
+  <div class="card" id="card">
+    <div class="tools" id="tools" hidden>
+      <button class="tool say" id="say" type="button" title="Play audio (s)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.6a5 5 0 0 1 0 6.8"/><path d="M18.6 5.5a9 9 0 0 1 0 13"/></svg><span id="sayLabel">音</span></button>
+      <button class="tool flag" id="flag" type="button" title="Flag for pronunciation (f)" aria-pressed="false">生</button>
+    </div>
+    <div id="face"></div>
+    <p class="tap" id="tapHint">Tap to see the answer</p>
+  </div>
+
+  <p class="saynote" id="sayNote" hidden></p>
+
+  <div class="grade" id="grade" hidden>
+    <button class="no" data-g="1" type="button">Again<small id="iv1"></small></button>
+    <button class="hard" data-g="2" type="button">Hard<small id="iv2"></small></button>
+    <button class="yes" data-g="3" type="button">Good<small id="iv3"></small></button>
+    <button class="easy" data-g="4" type="button">Easy<small id="iv4"></small></button>
+  </div>
+  <p class="kbd"><kbd>space</kbd> flip / flip back · <kbd>1</kbd>–<kbd>4</kbd> again / hard / good / easy · <kbd>s</kbd> audio · <kbd>f</kbd> flag</p>
+</section>
+
+<!-- ============ DONE ============ -->
+<section id="done" hidden>
+  <h2>做完了</h2>
+  <p id="doneSub"></p>
+  <p class="nextup" id="nextUp"></p>
+  <div class="score">
+    <div><b id="sRight">0</b><small>remembered</small></div>
+    <div class="r"><b id="sWrong">0</b><small>again</small></div>
+    <div><b id="sPct">0%</b><small>accuracy</small></div>
+  </div>
+  <div id="doneMissed"></div>
+  <div id="doneFlagged"></div>
+  <div class="actions">
+    <button class="primary" id="againMissed" type="button">Review the ones I missed now</button>
+    <button id="newSession" type="button">New session</button>
+  </div>
+</section>
+
+<!-- ============ TROUBLE LIST ============ -->
+<section id="list" hidden>
+  <h2>生词本</h2>
+  <p>Words you flagged as hard to pronounce.</p>
+  <div id="listBody"></div>
+  <div class="actions">
+    <button class="primary" id="studyTrouble" type="button">Drill this list</button>
+    <button id="copyTrouble" type="button">Copy as CSV</button>
+    <button id="backFromList" type="button">Back</button>
+  </div>
+</section>
+
+<!-- ============ PRONUNCIATION ============ -->
+<section id="sounds" hidden>
+  <h1>发音<span>Every sound in Mandarin, spelled in pinyin. Tap anything Chinese to hear it.</span></h1>
+
+  <nav class="subnav" id="soundNav" aria-label="Pronunciation sections">
+    <button type="button" data-pane="tones" aria-pressed="true"><i>声调</i> Tones</button>
+    <button type="button" data-pane="initials" aria-pressed="false"><i>声母</i> Initials</button>
+    <button type="button" data-pane="finals" aria-pressed="false"><i>韵母</i> Finals</button>
+    <button type="button" data-pane="rules" aria-pressed="false"><i>规则</i> Spelling rules</button>
+    <button type="button" data-pane="table" aria-pressed="false"><i>音节表</i> All syllables</button>
+  </nav>
+
+  <div class="pane" id="pane-tones"></div>
+  <div class="pane" id="pane-initials" hidden></div>
+  <div class="pane" id="pane-finals" hidden></div>
+  <div class="pane" id="pane-rules" hidden></div>
+  <div class="pane" id="pane-table" hidden></div>
+</section>
+
+</div>
+
+<dialog id="settings">
+  <h3>设置</h3>
+  <div class="row">
+    <label for="voiceSel">Chinese voice</label>
+    <select id="voiceSel"></select>
+  </div>
+  <div class="row">
+    <label for="rate">Speaking speed — <span id="rateVal">0.9</span></label>
+    <input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="0.9">
+  </div>
+  <div class="row">
+    <label for="newPerDay">New cards per day</label>
+    <select id="newPerDay">
+      <option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>50</option><option>100</option>
+    </select>
+  </div>
+  <div class="row inline">
+    <input type="checkbox" id="emojiOn" checked>
+    <label for="emojiOn">Show an emoji under each character</label>
+  </div>
+  <div class="row">
+    <button class="test" id="testAudio" type="button">试听 — test the Chinese voice</button>
+    <button class="test alt" id="testEnglish" type="button">Test with an English voice</button>
+    <p class="diag" id="diag"></p>
+  </div>
+  <button class="close" id="closeSet" type="button">Done</button>
+  <button class="danger" id="reset" type="button">Erase all progress and flags</button>
+</dialog>
+
+<script>
+"use strict";
+
+/* ============================================================
+   VOCABULARY  —  [chinese, pinyin, english]
+   ============================================================ */
+const DECKS = {
+  char: { label:"Single characters", zh:"单字", items:[
+    ["我","wǒ","I, me"],["你","nǐ","you"],["他","tā","he, him"],["她","tā","she, her"],
+    ["好","hǎo","good"],["大","dà","big"],["小","xiǎo","small"],["多","duō","many, much"],
+    ["少","shǎo","few, little"],["人","rén","person"],["水","shuǐ","water"],["火","huǒ","fire"],
+    ["山","shān","mountain"],["天","tiān","sky, day"],["日","rì","sun, day"],["月","yuè","moon, month"],
+    ["年","nián","year"],["家","jiā","home, family"],["门","mén","door"],["车","chē","car, vehicle"],
+    ["书","shū","book"],["猫","māo","cat"],["狗","gǒu","dog"],["鸟","niǎo","bird"],
+    ["鱼","yú","fish"],["吃","chī","to eat"],["喝","hē","to drink"],["看","kàn","to look, to watch"],
+    ["听","tīng","to listen"],["说","shuō","to speak"],["走","zǒu","to walk, to leave"],["跑","pǎo","to run"],
+    ["买","mǎi","to buy"],["卖","mài","to sell"],["来","lái","to come"],["去","qù","to go"],
+    ["坐","zuò","to sit"],["站","zhàn","to stand"],["开","kāi","to open, to drive"],["关","guān","to close"],
+    ["手","shǒu","hand"],["口","kǒu","mouth"],["心","xīn","heart"],["头","tóu","head"],
+    ["上","shàng","above, up"],["下","xià","below, down"],["前","qián","front, before"],["后","hòu","back, after"],
+    ["左","zuǒ","left"],["右","yòu","right"],["热","rè","hot"],["冷","lěng","cold"],
+    ["快","kuài","fast"],["慢","màn","slow"],["新","xīn","new"],["高","gāo","tall, high"],
+    ["忙","máng","busy"],["累","lèi","tired"],["钱","qián","money"],["米","mǐ","rice (raw), meter"]
+  ]},
+  word: { label:"Words", zh:"词语", items:[
+    ["你好","nǐ hǎo","hello"],["谢谢","xièxie","thank you"],["再见","zàijiàn","goodbye"],
+    ["朋友","péngyou","friend"],["老师","lǎoshī","teacher"],["学生","xuéshēng","student"],
+    ["医生","yīshēng","doctor"],["学校","xuéxiào","school"],["医院","yīyuàn","hospital"],
+    ["商店","shāngdiàn","shop, store"],["饭馆","fànguǎn","restaurant"],["中国","Zhōngguó","China"],
+    ["美国","Měiguó","the United States"],["今天","jīntiān","today"],["明天","míngtiān","tomorrow"],
+    ["昨天","zuótiān","yesterday"],["早上","zǎoshang","morning"],["晚上","wǎnshang","evening"],
+    ["现在","xiànzài","now"],["时间","shíjiān","time"],["星期","xīngqī","week"],
+    ["妈妈","māma","mom"],["爸爸","bàba","dad"],["孩子","háizi","child"],
+    ["儿子","érzi","son"],["女儿","nǚ'ér","daughter"],["家人","jiārén","family members"],
+    ["咖啡","kāfēi","coffee"],["苹果","píngguǒ","apple"],["米饭","mǐfàn","cooked rice"],
+    ["面条","miàntiáo","noodles"],["鸡蛋","jīdàn","egg"],["牛奶","niúnǎi","milk"],
+    ["水果","shuǐguǒ","fruit"],["手机","shǒujī","cell phone"],["电脑","diànnǎo","computer"],
+    ["电话","diànhuà","telephone"],["工作","gōngzuò","work, job"],["公司","gōngsī","company"],
+    ["飞机","fēijī","airplane"],["火车","huǒchē","train"],["汽车","qìchē","car"],
+    ["房子","fángzi","house"],["天气","tiānqì","weather"],["名字","míngzi","name"],
+    ["问题","wèntí","question, problem"],["喜欢","xǐhuan","to like"],["知道","zhīdào","to know"],
+    ["觉得","juéde","to feel, to think"],["认识","rènshi","to know (a person)"],["学习","xuéxí","to study"],
+    ["开始","kāishǐ","to begin"],["帮助","bāngzhù","to help"],["休息","xiūxi","to rest"],
+    ["睡觉","shuìjiào","to sleep"],["跑步","pǎobù","to jog, to run"],["便宜","piányi","cheap"],
+    ["漂亮","piàoliang","pretty"],["高兴","gāoxìng","happy, glad"],["对不起","duìbuqǐ","sorry"]
+  ]},
+  phrase: { label:"Phrases", zh:"句子", items:[
+    ["你好吗？","Nǐ hǎo ma?","How are you?"],
+    ["我很好，谢谢。","Wǒ hěn hǎo, xièxie.","I'm fine, thank you."],
+    ["你叫什么名字？","Nǐ jiào shénme míngzi?","What's your name?"],
+    ["很高兴认识你。","Hěn gāoxìng rènshi nǐ.","Nice to meet you."],
+    ["你是哪国人？","Nǐ shì nǎ guó rén?","What country are you from?"],
+    ["我是美国人。","Wǒ shì Měiguó rén.","I'm American."],
+    ["我在学中文。","Wǒ zài xué Zhōngwén.","I'm learning Chinese."],
+    ["我不明白。","Wǒ bù míngbai.","I don't understand."],
+    ["请再说一遍。","Qǐng zài shuō yí biàn.","Please say that again."],
+    ["请说慢一点。","Qǐng shuō màn yìdiǎn.","Please speak more slowly."],
+    ["你会说英语吗？","Nǐ huì shuō Yīngyǔ ma?","Do you speak English?"],
+    ["这个多少钱？","Zhège duōshao qián?","How much is this?"],
+    ["太贵了。","Tài guì le.","That's too expensive."],
+    ["洗手间在哪里？","Xǐshǒujiān zài nǎlǐ?","Where is the bathroom?"],
+    ["我要一杯咖啡。","Wǒ yào yì bēi kāfēi.","I'd like a cup of coffee."],
+    ["我饿了。","Wǒ è le.","I'm hungry."],
+    ["我渴了。","Wǒ kě le.","I'm thirsty."],
+    ["我们走吧。","Wǒmen zǒu ba.","Let's go."],
+    ["明天见。","Míngtiān jiàn.","See you tomorrow."],
+    ["没问题。","Méi wèntí.","No problem."],
+    ["我不知道。","Wǒ bù zhīdào.","I don't know."],
+    ["对不起。","Duìbuqǐ.","I'm sorry."],
+    ["没关系。","Méi guānxi.","It's all right."],
+    ["今天天气很好。","Jīntiān tiānqì hěn hǎo.","The weather is nice today."],
+    ["我有两个孩子。","Wǒ yǒu liǎng ge háizi.","I have two children."],
+    ["他在哪里工作？","Tā zài nǎlǐ gōngzuò?","Where does he work?"],
+    ["我是工程师。","Wǒ shì gōngchéngshī.","I'm an engineer."],
+    ["现在几点？","Xiànzài jǐ diǎn?","What time is it?"],
+    ["我住在美国。","Wǒ zhù zài Měiguó.","I live in the United States."],
+    ["你吃饭了吗？","Nǐ chīfàn le ma?","Have you eaten?"],
+    ["请给我菜单。","Qǐng gěi wǒ càidān.","Please give me the menu."],
+    ["我要买这个。","Wǒ yào mǎi zhège.","I want to buy this."],
+    ["这是我的朋友。","Zhè shì wǒ de péngyou.","This is my friend."],
+    ["我喜欢喝茶。","Wǒ xǐhuan hē chá.","I like drinking tea."],
+    ["我听不懂。","Wǒ tīng bu dǒng.","I can't follow what you're saying."],
+    ["请等一下。","Qǐng děng yíxià.","Please wait a moment."],
+    ["晚安。","Wǎn'ān.","Good night."]
+  ]}
+};
+
+const ALL = {};
+Object.keys(DECKS).forEach(cat => {
+  DECKS[cat].items.forEach(it => {
+    ALL[it[0]] = { zh:it[0], py:it[1], en:it[2], cat:cat };
+  });
+});
+
+/* ============================================================
+   PRONUNCIATION LESSONS  —  examples use the same
+   [chinese, pinyin, english] shape as the decks, so make-audio.py
+   records them too.
+   ============================================================ */
+const TONES = [
+  { n:1, name:"First tone", mark:"ā", pts:"5,5 55,5", ex:["妈","mā","mom"],
+    d:"High and level. Hold one steady pitch near the top of your range, like singing a note." },
+  { n:2, name:"Second tone", mark:"á", pts:"5,25 55,5", ex:["麻","má","hemp; numb"],
+    d:"Rising, from mid to high — the “huh?” of a surprised question." },
+  { n:3, name:"Third tone", mark:"ǎ", pts:"5,35 25,45 55,15", ex:["马","mǎ","horse"],
+    d:"Low, dipping. Drop to the bottom of your voice, then rise. In running speech usually just the low part." },
+  { n:4, name:"Fourth tone", mark:"à", pts:"5,5 55,45", ex:["骂","mà","to scold"],
+    d:"Sharp fall from high to low, like a firm “No!” or “Stop!”" }
+];
+const NEUTRAL = { ex:["吗","ma","question particle"],
+  d:"Neutral tone: short, light and unstressed. No mark in pinyin. Its pitch depends on the syllable before it." };
+
+/* rows = first syllable tone, columns = second syllable tone (1,2,3,4,neutral) */
+const TONE_PAIRS = [
+  [["飞机","fēijī","airplane"],["中国","Zhōngguó","China"],["铅笔","qiānbǐ","pencil"],["高兴","gāoxìng","happy"],["妈妈","māma","mom"]],
+  [["明天","míngtiān","tomorrow"],["学习","xuéxí","to study"],["苹果","píngguǒ","apple"],["学校","xuéxiào","school"],["朋友","péngyou","friend"]],
+  [["老师","lǎoshī","teacher"],["美国","Měiguó","USA"],["你好","nǐ hǎo","hello (said ní hǎo)"],["考试","kǎoshì","exam"],["姐姐","jiějie","older sister"]],
+  [["面包","miànbāo","bread"],["问题","wèntí","question"],["电脑","diànnǎo","computer"],["再见","zàijiàn","goodbye"],["爸爸","bàba","dad"]]
+];
+
+const SANDHI = [
+  { t:"Two third tones in a row", d:"The first one becomes a second tone. Pinyin still writes both as third tone — you just say it differently.",
+    ex:[["你好","ní hǎo","hello"],["很好","hén hǎo","very good"],["水果","shuíguǒ","fruit"],["可以","kéyǐ","can, may"]] },
+  { t:"不 bù before a fourth tone", d:"不 is normally fourth tone, but becomes second tone (bú) before another fourth tone.",
+    ex:[["不是","bú shì","is not"],["不要","bú yào","don’t want"],["不去","bú qù","not going"],["不好","bù hǎo","not good"]] },
+  { t:"一 yī changes with what follows", d:"Alone, in counting, or as “first” it stays yī. Before a fourth tone it becomes yí; before tones 1, 2 or 3 it becomes yì.",
+    ex:[["一","yī","one"],["一个","yí ge","one (of something)"],["一样","yíyàng","the same"],["一天","yì tiān","one day"],["一年","yì nián","one year"],["一起","yìqǐ","together"]] },
+  { t:"The half third tone", d:"Before tones 1, 2, 4 or neutral, a third tone only dips low and never climbs back up. The full dip-and-rise is mostly heard at the end of a phrase or said alone.",
+    ex:[["好吃","hǎochī","tasty"],["每天","měitiān","every day"],["请问","qǐngwèn","excuse me"],["我们","wǒmen","we"]] }
+];
+
+/* Initials, grouped by where the tongue and lips are */
+const INITIALS = [
+  { g:"Lips", zh:"唇音", items:[
+    { s:"b", like:"<b>p</b> in “spin” — not the b in “bee”", tip:"Unaspirated: no puff of air. Voiceless, but relaxed.", ex:[["八","bā","eight"],["不","bù","not"]] },
+    { s:"p", like:"<b>p</b> in “pie”, with a strong puff", tip:"Aspirated. Hold a tissue in front of your lips — it should move.", ex:[["怕","pà","afraid"],["朋","péng","friend"]] },
+    { s:"m", like:"<b>m</b> in “me”", tip:"Same as English.", ex:[["妈","mā","mom"],["买","mǎi","to buy"]] },
+    { s:"f", like:"<b>f</b> in “far”", tip:"Same as English.", ex:[["飞","fēi","to fly"],["饭","fàn","meal"]] }
+  ]},
+  { g:"Tongue tip", zh:"舌尖中音", items:[
+    { s:"d", like:"<b>t</b> in “stop” — not the d in “dog”", tip:"Unaspirated partner of t.", ex:[["大","dà","big"],["对","duì","correct"]] },
+    { s:"t", like:"<b>t</b> in “top”, with a puff", tip:"Aspirated.", ex:[["他","tā","he"],["天","tiān","sky, day"]] },
+    { s:"n", like:"<b>n</b> in “no”", tip:"Same as English.", ex:[["你","nǐ","you"],["男","nán","male"]] },
+    { s:"l", like:"<b>l</b> in “let”", tip:"A light, clear l — never the dark l at the end of “ball”.", ex:[["来","lái","to come"],["绿","lǜ","green"]] }
+  ]},
+  { g:"Back of the tongue", zh:"舌根音", items:[
+    { s:"g", like:"<b>k</b> in “skin” — not the g in “go”", tip:"Unaspirated partner of k.", ex:[["哥","gē","older brother"],["狗","gǒu","dog"]] },
+    { s:"k", like:"<b>k</b> in “kite”, with a puff", tip:"Aspirated.", ex:[["看","kàn","to look"],["口","kǒu","mouth"]] },
+    { s:"h", like:"<b>ch</b> in Scottish “loch”", tip:"Raspier than English h — air scrapes at the back of the mouth.", ex:[["好","hǎo","good"],["喝","hē","to drink"]] }
+  ]},
+  { g:"Flat tongue, front", zh:"舌面音", items:[
+    { s:"j", like:"<b>j</b> in “jeep”, tongue tip down", tip:"Press the tip behind your lower teeth, smile. Unaspirated. Only ever followed by i or ü.", ex:[["鸡","jī","chicken"],["家","jiā","home"]] },
+    { s:"q", like:"<b>ch</b> in “cheap”, tongue tip down", tip:"Same tongue position as j, plus a puff. Nothing like the English q.", ex:[["七","qī","seven"],["去","qù","to go"]] },
+    { s:"x", like:"between <b>s</b> and <b>sh</b> — “she” with a wide smile", tip:"Tongue tip behind lower teeth. Only ever followed by i or ü.", ex:[["西","xī","west"],["小","xiǎo","small"]] }
+  ]},
+  { g:"Curled tongue (retroflex)", zh:"翘舌音", items:[
+    { s:"zh", like:"<b>j</b> in “judge”, tongue curled back", tip:"Curl the tip up toward the roof of your mouth. Unaspirated.", ex:[["中","zhōng","middle"],["这","zhè","this"]] },
+    { s:"ch", like:"<b>ch</b> in “church”, tongue curled back", tip:"Like zh, with a puff.", ex:[["吃","chī","to eat"],["茶","chá","tea"]] },
+    { s:"sh", like:"<b>sh</b> in “shirt”, tongue curled back", tip:"Deeper and hollower than English sh.", ex:[["是","shì","to be"],["书","shū","book"]] },
+    { s:"r", like:"between <b>r</b> in “run” and the <b>s</b> in “measure”", tip:"Curled tongue with a little buzz. Not rolled.", ex:[["人","rén","person"],["热","rè","hot"]] }
+  ]},
+  { g:"Flat tongue, teeth", zh:"平舌音", items:[
+    { s:"z", like:"<b>ds</b> in “kids”", tip:"Tongue tip behind upper teeth. Unaspirated — never the z in “zoo”.", ex:[["在","zài","at"],["走","zǒu","to walk"]] },
+    { s:"c", like:"<b>ts</b> in “cats”, with a puff", tip:"The trickiest letter for English speakers: c is never k or s.", ex:[["菜","cài","dish"],["草","cǎo","grass"]] },
+    { s:"s", like:"<b>s</b> in “sun”", tip:"Same as English.", ex:[["三","sān","three"],["四","sì","four"]] }
+  ]},
+  { g:"Spelling initials", zh:"零声母", items:[
+    { s:"y", like:"<b>y</b> in “yes”", tip:"Really just how pinyin writes i or ü at the start of a syllable (see Spelling rules).", ex:[["一","yī","one"],["有","yǒu","to have"],["鱼","yú","fish"]] },
+    { s:"w", like:"<b>w</b> in “we”", tip:"How pinyin writes u at the start of a syllable.", ex:[["我","wǒ","I"],["五","wǔ","five"]] }
+  ]}
+];
+
+/* Finals */
+const FINALS = [
+  { g:"Simple vowels", zh:"单韵母", items:[
+    { s:"a", like:"<b>a</b> in “father”", tip:"Open wide.", ex:[["啊","ā","ah!"],["八","bā","eight"]] },
+    { s:"o", like:"<b>aw</b> in “law” with rounded lips", tip:"Only after b, p, m, f — where it sounds like a quick “wo”: bo ≈ bwo.", ex:[["哦","ó","oh?"],["波","bō","wave"]] },
+    { s:"e", like:"<b>uh</b> said far back in the throat", tip:"Lips unrounded, a bit like the u in “duh” but deeper. Not the e in “bed”.", ex:[["饿","è","hungry"],["喝","hē","to drink"]] },
+    { s:"i", like:"<b>ee</b> in “see”", tip:"But after z c s zh ch sh r it’s a different sound — see “-i” below.", ex:[["衣","yī","clothes"],["你","nǐ","you"]] },
+    { s:"u", like:"<b>oo</b> in “food”", tip:"Lips well rounded. After j q x y the letter u is actually ü.", ex:[["五","wǔ","five"],["书","shū","book"]] },
+    { s:"ü", like:"French <b>u</b> / German <b>ü</b>", tip:"Say “ee” and round your lips without moving your tongue.", ex:[["鱼","yú","fish"],["女","nǚ","female"]] }
+  ]},
+  { g:"Buzzing -i", zh:"舌尖元音", items:[
+    { s:"-i", sub:"after z c s", like:"a buzz that continues the consonant", tip:"Hold the z/c/s and add voice: zi ≈ “dzz”. Never “zee”.", ex:[["字","zì","character"],["四","sì","four"],["词","cí","word"]] },
+    { s:"-i", sub:"after zh ch sh r", like:"a curled-tongue buzz, like the r in “grr”", tip:"Keep the tongue curled from the consonant: shi ≈ “shr”.", ex:[["知","zhī","to know"],["吃","chī","to eat"],["是","shì","to be"],["日","rì","sun, day"]] }
+  ]},
+  { g:"Diphthongs", zh:"复韵母", items:[
+    { s:"ai", like:"<b>eye</b>", tip:"", ex:[["爱","ài","love"],["来","lái","to come"]] },
+    { s:"ei", like:"<b>ay</b> in “say”", tip:"", ex:[["给","gěi","to give"],["美","měi","beautiful"]] },
+    { s:"ao", like:"<b>ow</b> in “cow”", tip:"", ex:[["好","hǎo","good"],["猫","māo","cat"]] },
+    { s:"ou", like:"<b>oh</b> in “go”", tip:"", ex:[["走","zǒu","to walk"],["狗","gǒu","dog"]] },
+    { s:"er", like:"<b>are</b> in American “are”", tip:"Stands alone as a syllable. Also added as -r to words in northern speech (哪儿 nǎr).", ex:[["二","èr","two"],["儿","ér","child"]] }
+  ]},
+  { g:"Nasal finals", zh:"鼻韵母", items:[
+    { s:"an", like:"<b>ahn</b>", tip:"Tongue touches behind the upper teeth at the end.", ex:[["安","ān","peace"],["看","kàn","to look"]] },
+    { s:"en", like:"<b>un</b> in “under”", tip:"", ex:[["很","hěn","very"],["门","mén","door"]] },
+    { s:"ang", like:"<b>ahng</b> — “a” in father + ng", tip:"Back of tongue closes; the mouth stays open.", ex:[["忙","máng","busy"],["上","shàng","up"]] },
+    { s:"eng", like:"<b>ung</b> in “lung”", tip:"", ex:[["冷","lěng","cold"],["朋","péng","friend"]] },
+    { s:"ong", like:"<b>oong</b> — “oo” in book + ng", tip:"Never the “ong” of “song” in English.", ex:[["红","hóng","red"],["中","zhōng","middle"]] }
+  ]},
+  { g:"i- finals", zh:"齐齿呼", items:[
+    { s:"ia", like:"<b>ya</b> in “yacht”", tip:"Written ya with no initial.", ex:[["家","jiā","home"],["下","xià","down"]] },
+    { s:"ie", like:"<b>yeh</b> in “yes”", tip:"Here e sounds like the e in “yes”, not the throaty e.", ex:[["谢","xiè","thanks"],["姐","jiě","older sister"]] },
+    { s:"iao", like:"<b>yow</b> in “yowl”", tip:"", ex:[["小","xiǎo","small"],["要","yào","to want"]] },
+    { s:"iu", sub:"= iou", like:"<b>yo</b> in “yoga”", tip:"Short for iou; the o is still faintly there, especially in tones 3 and 4.", ex:[["六","liù","six"],["有","yǒu","to have"]] },
+    { s:"ian", like:"<b>yen</b>", tip:"Watch out: the a turns into an e sound. Not “yahn”.", ex:[["天","tiān","sky"],["钱","qián","money"]] },
+    { s:"in", like:"<b>een</b> in “seen”", tip:"", ex:[["心","xīn","heart"],["您","nín","you (polite)"]] },
+    { s:"iang", like:"<b>yahng</b>", tip:"Keeps the a open, unlike ian.", ex:[["想","xiǎng","to think"],["两","liǎng","two"]] },
+    { s:"ing", like:"<b>ing</b> in “sing”", tip:"Often with a slight “uh” glide: ing ≈ “ee-uhng”.", ex:[["听","tīng","to listen"],["明","míng","bright"]] },
+    { s:"iong", like:"<b>yoong</b>", tip:"Only after j, q, x (or as yong).", ex:[["用","yòng","to use"],["熊","xióng","bear"]] }
+  ]},
+  { g:"u- finals", zh:"合口呼", items:[
+    { s:"ua", like:"<b>wa</b> in “wand”", tip:"", ex:[["花","huā","flower"],["话","huà","speech"]] },
+    { s:"uo", like:"<b>waw</b>", tip:"", ex:[["我","wǒ","I"],["说","shuō","to speak"]] },
+    { s:"uai", like:"<b>why</b>", tip:"", ex:[["快","kuài","fast"],["外","wài","outside"]] },
+    { s:"ui", sub:"= uei", like:"<b>way</b>", tip:"Short for uei — the e is heard, especially in tones 3 and 4.", ex:[["水","shuǐ","water"],["对","duì","correct"]] },
+    { s:"uan", like:"<b>wahn</b>", tip:"After j q x y this is üan instead — see below.", ex:[["晚","wǎn","late"],["短","duǎn","short"]] },
+    { s:"un", sub:"= uen", like:"<b>won</b> with a hint of e: “wuen”", tip:"After j q x y this is ün instead.", ex:[["问","wèn","to ask"],["春","chūn","spring"]] },
+    { s:"uang", like:"<b>wahng</b>", tip:"", ex:[["黄","huáng","yellow"],["王","wáng","king"]] },
+    { s:"ueng", like:"<b>wung</b>", tip:"Only exists as the syllable weng.", ex:[["翁","wēng","old man"]] }
+  ]},
+  { g:"ü- finals", zh:"撮口呼", items:[
+    { s:"üe", like:"<b>ü</b> + <b>eh</b>", tip:"Written ue after j q x y (yue, xue); keeps its dots only in nüe, lüe.", ex:[["月","yuè","moon"],["学","xué","to study"]] },
+    { s:"üan", like:"<b>ü</b> + <b>en</b>", tip:"Always written uan after j q x y. The a is an e, as in ian.", ex:[["远","yuǎn","far"],["钱","qián","money"],["选","xuǎn","to choose"]] },
+    { s:"ün", like:"<b>ü</b> + <b>n</b>", tip:"Written un after j q x y.", ex:[["云","yún","cloud"],["军","jūn","army"]] }
+  ]}
+];
+
+const RULES = [
+  { t:"Where the tone mark goes", d:"Put it on <b>a</b> or <b>e</b> if there is one. In <code>ou</code> it goes on the o. Otherwise it goes on the last vowel.",
+    ex:[["好","hǎo","good"],["谢","xiè","thanks"],["走","zǒu","to walk"],["六","liù","six"],["对","duì","correct"]] },
+  { t:"i, u, ü at the start of a syllable get y or w", d:"<code>i</code> → yi, <code>ia</code> → ya, <code>ie</code> → ye, <code>in</code> → yin. <code>u</code> → wu, <code>ua</code> → wa, <code>uo</code> → wo. <code>ü</code> → yu, <code>üe</code> → yue, <code>ün</code> → yun.",
+    ex:[["一","yī","one"],["也","yě","also"],["五","wǔ","five"],["我","wǒ","I"],["鱼","yú","fish"],["月","yuè","moon"]] },
+  { t:"ü drops its dots after j, q, x, y", d:"j, q, x and y can never be followed by a plain u, so pinyin saves the dots: ju, qu, xu, yu are all ü. Only after n and l do the dots stay, because nu/nü and lu/lü are different words.",
+    ex:[["去","qù","to go"],["需","xū","to need"],["路","lù","road"],["绿","lǜ","green"],["女","nǚ","female"]] },
+  { t:"Three finals are abbreviated", d:"<code>iou</code> is written iu, <code>uei</code> is written ui, <code>uen</code> is written un — but the hidden vowel is still pronounced faintly. With no initial they are spelled out in full: you, wei, wen.",
+    ex:[["六","liù","six"],["有","yǒu","to have"],["水","shuǐ","water"],["为","wèi","for"],["春","chūn","spring"],["问","wèn","to ask"]] },
+  { t:"The same letter can be different sounds", d:"<b>i</b> is “ee” in ni, a buzz in zi and a curled buzz in zhi. <b>e</b> is throaty in he, but “eh” in ie, üe and “ay” in ei. <b>a</b> becomes “e” in ian and üan. <b>u</b> is “oo” in lu but “ü” in ju.",
+    ex:[["你","nǐ","you"],["字","zì","character"],["知","zhī","to know"],["喝","hē","to drink"],["谢","xiè","thanks"],["天","tiān","sky"]] },
+  { t:"Apostrophes separate syllables", d:"When a syllable starting with a, o or e follows another, an apostrophe marks the break so the word isn’t misread.",
+    ex:[["女儿","nǚ'ér","daughter"],["晚安","wǎn'ān","good night"],["西安","Xī'ān","Xi’an"]] },
+  { t:"Aspiration is what separates the pairs", d:"b/p, d/t, g/k, j/q, zh/ch and z/c are not voiced/voiceless like English b/p. Both members are voiceless; the second has a strong puff of air. Getting this right matters more than the vowels.",
+    ex:[["八","bā","eight"],["趴","pā","to lie prone"],["都","dōu","all"],["偷","tōu","to steal"],["在","zài","at"],["菜","cài","dish"]] }
+];
+
+/* ============================================================
+   RECORDED AUDIO
+   Filled in by make-audio.py. Keys are the Chinese strings,
+   values are base64 MP3 data URIs. Empty until you run the
+   script — the app falls back to the system voice.
+   ============================================================ */
+/* AUDIO_MAP_START */
+const AUDIO = {};
+/* AUDIO_MAP_END */
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const KEY = "zh-flash-v1";
+let S = { trouble:{}, stats:{}, rate:0.9, autoplay:false, voiceURI:"", dir:"en", emoji:true, newPerDay:20 };
+try {
+  const raw = localStorage.getItem(KEY);
+  if (raw) S = Object.assign(S, JSON.parse(raw));
+} catch (e) {}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+const $ = sel => document.querySelector(sel);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ============================================================
+   SPEECH
+   ============================================================ */
+let zhVoices = [], voice = null;
+
+function scoreVoice(v){
+  const n = (v.name + " " + (v.voiceURI||"")).toLowerCase();
+  let s = 0;
+  if (/premium/.test(n)) s += 60;
+  if (/enhanced/.test(n)) s += 45;
+  if (/neural|natural/.test(n)) s += 50;
+  if (/google/.test(n)) s += 35;
+  if (/compact/.test(n)) s -= 50;
+  if (/eloquence|espeak/.test(n)) s -= 60;
+  if (/^zh-(cn|hans)/i.test(v.lang) || /zh[-_](cn|hans)/i.test(v.lang)) s += 20;
+  if (/tingting|ting-ting|li-?mu|lilimu|yu-?shu|xiaoxiao|xiaoyi|yunxi|huihui/.test(n)) s += 10;
+  return s;
+}
+
+function pickVoice(){
+  if (!("speechSynthesis" in window)) return;
+  zhVoices = speechSynthesis.getVoices()
+    .filter(v => /^zh/i.test(v.lang))
+    .sort((a,b) => scoreVoice(b) - scoreVoice(a));
+  voice = zhVoices.find(v => v.voiceURI === S.voiceURI) || zhVoices[0] || null;
+  paintVoiceList();
+  if (document.getElementById("sayLabel")) paintSayState();
+}
+
+function paintVoiceList(){
+  const sel = $("#voiceSel");
+  if (!sel) return;
+  if (!zhVoices.length){
+    sel.innerHTML = '<option>No Chinese voice installed</option>';
+    sel.disabled = true;
+    return;
+  }
+  sel.disabled = false;
+  sel.innerHTML = zhVoices.map(v =>
+    `<option value="${esc(v.voiceURI)}"${voice && v.voiceURI===voice.voiceURI ? " selected":""}>${esc(v.name)} — ${esc(v.lang)}</option>`
+  ).join("");
+}
+
+if ("speechSynthesis" in window){
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice;
+}
+
+/* A bare word read as a fragment comes out flat. Giving the engine
+   terminal punctuation makes it shape a real sentence contour. */
+function shape(t){
+  return /[。！？.!?]$/.test(t) ? t : t + "。";
+}
+
+/* Web Speech fails silently in several ways. The big one on Safari:
+   speak() must be called synchronously inside the user gesture — a
+   setTimeout between the click and the call gets it blocked outright.
+   So we never defer. The rest guards Chrome's quirks. */
+let held = null, lastErr = "", clip = null;
+
+function stopClip(){
+  if (clip){ try { clip.pause(); } catch(e){} clip = null; }
+}
+
+/* Recorded clip first — it needs no speech engine, no installed voice
+   and no user-gesture timing. Only fall through to the system voice
+   when there's no recording for this card. */
+function say(text){
+  if (!text) return;
+  stopClip();
+  const src = AUDIO[text];
+  if (src){
+    try {
+      const a = new Audio(src);
+      clip = a;
+      a.playbackRate = Math.max(0.5, Math.min(1.5, S.rate));
+      a.onerror = () => speakFallback(text);
+      const p = a.play();
+      if (p && p.catch) p.catch(() => speakFallback(text));
+      note("");
+      return;
+    } catch(e){}
+  }
+  speakFallback(text);
+}
+
+function speakFallback(text){
+  if (!("speechSynthesis" in window)) return;
+  const synth = window.speechSynthesis;
+  try { if (synth.speaking || synth.pending) synth.cancel(); } catch(e){}
+  speakNow(text, true, true);
+}
+
+function speakNow(text, useVoice, allowRetry){
+  const synth = window.speechSynthesis;
+  let u;
+  try {
+    u = new SpeechSynthesisUtterance(shape(text));
+  } catch(e){ note("This browser can't create speech: " + e.message); return; }
+
+  held = u;                       // keep a reference alive
+  u.rate = S.rate;
+  u.volume = 1;
+  if (useVoice && voice){ u.voice = voice; u.lang = voice.lang; }
+  else { u.lang = "zh-CN"; }
+
+  let started = false;
+  u.onstart = () => { started = true; lastErr = ""; note(""); };
+  u.onend   = () => { held = null; };
+  u.onerror = ev => {
+    lastErr = (ev && ev.error) || "unknown";
+    if (lastErr === "interrupted" || lastErr === "canceled") return;
+    note("Audio error: " + lastErr + ". Try another voice in 设置.");
+  };
+
+  try { synth.speak(u); } catch(e){ note("Couldn't start audio: " + e.message); return; }
+  try { synth.resume(); } catch(e){}
+
+  setTimeout(() => {
+    if (started || synth.speaking || synth.pending) return;
+    if (allowRetry){
+      // Some voices refuse to be assigned directly; fall back to the language.
+      speakNow(text, false, false);
+    } else {
+      note(zhVoices.length
+        ? "The voice didn't respond. Pick a different one in 设置."
+        : "No Chinese voice is installed on this device.");
+    }
+  }, 500);
+}
+
+function note(msg){
+  const el = document.getElementById("sayNote");
+  if (!el) return;
+  el.textContent = msg || "";
+  el.hidden = !msg;
+}
+
+/* ============================================================
+   SETUP SCREEN
+   ============================================================ */
+const AMOUNTS = {
+  count: [[10,"10 cards"],[20,"20 cards"],[30,"30 cards"],[50,"50 cards"]],
+  time:  [[3,"3 minutes"],[5,"5 minutes"],[10,"10 minutes"],[15,"15 minutes"]]
+};
+let pick = { cats:["char"], mode:"due", amount:20, troubleOnly:false };
+
+function troubleList(){
+  return Object.keys(S.trouble).map(k => ALL[k] || S.trouble[k]).filter(Boolean);
+}
+
+function poolFor(p){
+  if (p.troubleOnly) return troubleList();
+  let out = [];
+  p.cats.forEach(c => { out = out.concat(DECKS[c].items.map(it => ALL[it[0]])); });
+  return out;
+}
+
+function paintAmounts(){
+  $("#amounts").hidden = pick.mode === "due";
+  if (pick.mode === "due"){ $("#amounts").innerHTML = ""; return; }
+  $("#amounts").innerHTML = AMOUNTS[pick.mode].map(([v,label]) =>
+    `<button class="opt" type="button" data-amt="${v}" aria-pressed="${v===pick.amount}">${label}</button>`
+  ).join("");
+}
+
+function paintSetup(){
+  document.querySelectorAll("#cats .opt").forEach(b => {
+    b.setAttribute("aria-pressed", pick.cats.includes(b.dataset.cat));
+    b.disabled = pick.troubleOnly;
+  });
+  document.querySelectorAll("#modeSeg button").forEach(b =>
+    b.setAttribute("aria-pressed", b.dataset.mode === pick.mode));
+  paintLayout();
+  $("#troubleOnly").setAttribute("aria-pressed", pick.troubleOnly);
+
+  const n = troubleList().length;
+  $("#troubleCount").textContent = n;
+  $("#troubleField").hidden = n === 0;
+
+  const pool = poolFor(pick);
+  const k = poolCounts(pool);
+  const ready = k.nw + k.learn + k.due;
+  $("#counts").innerHTML = pool.length
+    ? '<span class="cn"><b>' + k.nw + '</b>new</span><span class="cl"><b>' + k.learn + '</b>learning</span><span class="cd"><b>' + k.due + '</b>to review</span>'
+    : "";
+  let hint;
+  if (!pool.length) hint = "Pick at least one thing to study.";
+  else if (pick.mode === "due" && !ready){
+    hint = "All caught up for these cards." +
+      (k.nextAt < Infinity ? " Next one is due in " + fmtWait(k.nextAt - Date.now()) + "." : "") +
+      (k.newTotal ? " You’ve hit today’s new-card limit (" + (S.newPerDay||20) + ") — raise it in 设置 or study by cards to keep going." : " Pick By cards to study ahead.");
+  } else if (pick.mode === "due") hint = ready + " cards ready · " + pool.length + " in this pool";
+  else hint = pool.length + " cards in this pool" + (ready ? "" : " · nothing due, so you’ll study ahead");
+  $("#start").disabled = !pool.length || (pick.mode === "due" && !ready);
+  $("#poolHint").textContent = hint;
+}
+
+$("#cats").addEventListener("click", e => {
+  const b = e.target.closest(".opt");
+  if (!b || b.disabled) return;
+  const c = b.dataset.cat;
+  pick.cats = pick.cats.includes(c) ? pick.cats.filter(x => x !== c) : pick.cats.concat(c);
+  paintSetup();
+});
+
+$("#modeSeg").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  pick.mode = b.dataset.mode;
+  pick.amount = pick.mode === "time" ? 5 : 20;
+  paintAmounts();
+  paintSetup();
+});
+
+$("#amounts").addEventListener("click", e => {
+  const b = e.target.closest(".opt");
+  if (!b) return;
+  pick.amount = Number(b.dataset.amt);
+  paintAmounts();
+});
+
+/* ---- card layout: what goes on the front and the back ----
+   Rules: English is always alone on its side (never with pinyin or characters),
+   and nothing appears on both sides. Valid sides: en | py | zh | py+zh. */
+const FIELD_NAME = { en:"English", py:"pinyin", zh:"characters" };
+const ORDER = ["zh","py","en"];
+function sideLabel(a){ const s = ORDER.filter(f => a.includes(f)).map(f => FIELD_NAME[f]).join(" + "); return s.charAt(0).toUpperCase() + s.slice(1); }
+function layoutValid(fr, bk){
+  const ok = s => s.length > 0 && !(s.includes("en") && s.length > 1);
+  return ok(fr) && ok(bk) && !fr.some(f => bk.includes(f));
+}
+function initLayout(){
+  if (Array.isArray(S.front) && Array.isArray(S.back) && layoutValid(S.front, S.back)) return;
+  if (S.dir === "zh"){ S.front = ["zh"]; S.back = ["en"]; }
+  else { S.front = ["en"]; S.back = ["zh","py"]; }
+}
+let layoutMsg = "";
+function toggleField(side, f){
+  const other = side === "front" ? "back" : "front";
+  let me = S[side].slice(), them = S[other].slice();
+  const notes = [];
+  if (me.includes(f)){
+    if (me.length === 1) { layoutMsg = "Each side needs something on it."; return; }
+    me = me.filter(x => x !== f);
+  } else if (f === "en"){
+    if (me.length) notes.push("English stands alone, so " + me.map(x => FIELD_NAME[x]).join(" and ") + " came off the " + side);
+    me = ["en"];
+  } else {
+    if (me.includes("en")) notes.push("English came off the " + side + " — it doesn’t share a side");
+    me = me.filter(x => x !== "en").concat(f);
+  }
+  // nothing on both sides
+  const clash = them.filter(x => me.includes(x));
+  if (clash.length){
+    them = them.filter(x => !me.includes(x));
+    notes.push(clash.map(x => FIELD_NAME[x]).join(" and ") + " moved off the " + other);
+  }
+  if (!them.length){
+    them = me.includes("en") ? ["zh","py"] : ["en"];
+    notes.push("the " + other + " now shows " + sideLabel(them).toLowerCase());
+  }
+  S[side] = me; S[other] = them;
+  layoutMsg = notes.length ? notes.join("; ").replace(/^./, m => m.toUpperCase()) + "." : "";
+  save();
+}
+function paintLayout(){
+  document.querySelectorAll("#layout .seg").forEach(seg => {
+    const side = S[seg.dataset.side];
+    seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", side.includes(b.dataset.f)));
+  });
+  $("#layoutNote").innerHTML = layoutMsg
+    ? esc(layoutMsg)
+    : 'Front: <b>' + esc(sideLabel(S.front)) + '</b> → Back: <b>' + esc(sideLabel(S.back)) + '</b>';
+}
+$("#layout").addEventListener("click", e => {
+  const b = e.target.closest("[data-f]");
+  if (!b) return;
+  toggleField(b.closest(".seg").dataset.side, b.dataset.f);
+  paintLayout();
+});
+
+$("#troubleOnly").addEventListener("click", () => {
+  pick.troubleOnly = !pick.troubleOnly;
+  paintSetup();
+});
+
+/* ============================================================
+   SESSION
+   ============================================================ */
+let ses = null, tick = null, shown = false;
+
+let lastCardView = "setup";
+function show(id){
+  ["setup","study","done","list","sounds"].forEach(s => { $("#"+s).hidden = (s !== id); });
+  if (id !== "sounds") lastCardView = id;
+  document.querySelectorAll("#tabs button").forEach(b =>
+    b.setAttribute("aria-selected", (b.dataset.tab === "sounds") === (id === "sounds")));
+  window.scrollTo(0, 0);
+}
+
+/* ============================================================
+   SPACED REPETITION  —  Anki-style (SM-2 with learning steps)
+   Each card: { st:"new"|"learning"|"review"|"relearning",
+                step, ease, ivl (days), due (ms), reps, lapses }
+   ============================================================ */
+const MIN = 60000, DAY = 86400000;
+const SRS = {
+  steps:[1,10],        // learning steps, minutes
+  relearn:[10],        // relearning steps after a lapse, minutes
+  gradIvl:1,           // days, after the last learning step
+  easyIvl:4,           // days, pressing Easy on a new card
+  startEase:2.5, minEase:1.3,
+  hardMult:1.2, easyBonus:1.3,
+  maxIvl:3650,
+  learnAhead:20        // minutes — show waiting learning cards early if nothing else is due
+};
+
+/* The study day rolls over at 4 am, like Anki */
+function dayStart(t){
+  const d = new Date(t || Date.now());
+  if (d.getHours() < 4) d.setDate(d.getDate() - 1);
+  d.setHours(4,0,0,0);
+  return d.getTime();
+}
+function todayKey(){ return new Date(dayStart()).toDateString(); }
+function newLeft(){
+  if (!S.today || S.today.d !== todayKey()) S.today = { d:todayKey(), n:0 };
+  return Math.max(0, (S.newPerDay || 20) - S.today.n);
+}
+function srsOf(zh){ return S.srs[zh] || { st:"new" }; }
+function isLearning(s){ return s.st === "learning" || s.st === "relearning"; }
+
+function fuzz(ivl){
+  if (ivl < 3) return ivl;
+  const r = Math.max(1, Math.round(ivl * 0.05));
+  return ivl + Math.floor(Math.random() * (2*r + 1)) - r;
+}
+
+function graduate(c, ivl, now){
+  c.st = "review"; c.step = 0;
+  c.ivl = Math.min(SRS.maxIvl, ivl);
+  c.due = dayStart(now) + c.ivl * DAY;
+}
+
+/* Returns the card's new state after answering g (1 Again, 2 Hard, 3 Good, 4 Easy). Pure. */
+function schedule(c0, g, now, noFuzz){
+  const c = Object.assign({ ease:SRS.startEase, ivl:0, reps:0, lapses:0, step:0 }, c0);
+  const F = noFuzz ? (x => x) : fuzz;
+
+  if (c.st === "new"){ c.st = "learning"; c.step = 0; }
+
+  if (isLearning(c)){
+    const steps = c.st === "relearning" ? SRS.relearn : SRS.steps;
+    const relearn = c.st === "relearning";
+    if (g === 1){
+      c.step = 0; c.due = now + steps[0] * MIN;
+    } else if (g === 2){
+      const cur = steps[c.step], nxt = steps[c.step + 1];
+      c.due = now + ((c.step === 0 && nxt) ? (cur + nxt) / 2 : cur) * MIN;
+    } else if (g === 3){
+      if (c.step + 1 < steps.length){ c.step++; c.due = now + steps[c.step] * MIN; }
+      else graduate(c, relearn ? Math.max(1, c.ivl) : SRS.gradIvl, now);
+    } else {
+      graduate(c, relearn ? Math.max(1, c.ivl) + 1 : SRS.easyIvl, now);
+    }
+    return c;
+  }
+
+  /* review card */
+  c.reps++;
+  if (g === 1){
+    c.lapses++;
+    c.ease = Math.max(SRS.minEase, c.ease - 0.2);
+    c.ivl = 1;
+    c.st = "relearning"; c.step = 0;
+    c.due = now + SRS.relearn[0] * MIN;
+    return c;
+  }
+  const lastReview = c.due - c.ivl * DAY;
+  const elapsed = Math.max(0, (now - lastReview) / DAY);
+  const early = now < c.due;
+  const late = early ? 0 : Math.max(0, (now - c.due) / DAY);
+  let hard, good, easy;
+  if (early){
+    // reviewing ahead of schedule: base the new interval on the time that actually passed
+    const base = Math.max(1, elapsed);
+    hard = c.ivl;
+    good = Math.max(c.ivl, Math.round(base * c.ease));
+    easy = Math.max(good + 1, Math.round(base * c.ease * SRS.easyBonus));
+  } else {
+    hard = Math.max(c.ivl + 1, Math.round(c.ivl * SRS.hardMult));
+    good = Math.max(hard + 1, Math.round((c.ivl + late / 2) * c.ease));
+    easy = Math.max(good + 1, Math.round((c.ivl + late) * c.ease * SRS.easyBonus));
+  }
+  if (g === 2){ c.ease = Math.max(SRS.minEase, c.ease - 0.15); c.ivl = F(hard); }
+  else if (g === 3){ c.ivl = F(good); }
+  else { c.ease += 0.15; c.ivl = F(easy); }
+  c.ivl = Math.min(SRS.maxIvl, Math.max(1, c.ivl));
+  c.due = dayStart(now) + c.ivl * DAY;
+  return c;
+}
+
+function fmtIvl(c, now){
+  if (isLearning(c)){
+    const m = Math.max(1, Math.round((c.due - now) / MIN));
+    return m < 60 ? (m <= 1 ? "<1m" : m + "m") : Math.round(m / 60) + "h";
+  }
+  const d = c.ivl;
+  if (d < 30) return d + "d";
+  if (d < 365) return (d / 30).toFixed(d < 300 ? 1 : 0).replace(/\.0$/, "") + "mo";
+  return (d / 365).toFixed(1).replace(/\.0$/, "") + "y";
+}
+
+function fmtWait(ms){
+  if (ms < MIN) return "under a minute";
+  const m = Math.round(ms / MIN);
+  if (m < 60) return m + (m === 1 ? " minute" : " minutes");
+  const h = Math.round(m / 60);
+  if (h < 24) return h + (h === 1 ? " hour" : " hours");
+  const d = Math.round(h / 24);
+  return d + (d === 1 ? " day" : " days");
+}
+
+/* What the pool looks like right now */
+function poolCounts(pool, now){
+  now = now || Date.now();
+  let nw = 0, learn = 0, due = 0, nextAt = Infinity;
+  pool.forEach(c => {
+    const s = srsOf(c.zh);
+    if (s.st === "new") nw++;
+    else if (isLearning(s)){ if (s.due <= now + SRS.learnAhead * MIN) learn++; else nextAt = Math.min(nextAt, s.due); }
+    else if (s.due <= now) due++;
+    else nextAt = Math.min(nextAt, s.due);
+  });
+  return { nw: Math.min(nw, newLeft()), newTotal: nw, learn, due, nextAt };
+}
+
+/* Anki order: learning cards that are due, then reviews, with new cards mixed in */
+function pickNext(allowAhead){
+  const now = Date.now();
+  const tryPick = exclude => {
+    const cand = ses.pool.filter(c => c.zh !== exclude);
+    const byDue = (a, b) => srsOf(a.zh).due - srsOf(b.zh).due;
+    const learnNow = cand.filter(c => { const s = srsOf(c.zh); return isLearning(s) && s.due <= now; }).sort(byDue);
+    if (learnNow.length) return learnNow[0];
+    const rev = cand.filter(c => { const s = srsOf(c.zh); return s.st === "review" && s.due <= now; }).sort(byDue);
+    const nw = newLeft() > 0 ? cand.filter(c => srsOf(c.zh).st === "new") : [];
+    if (rev.length && nw.length) return (ses.picks % 4 === 3) ? nw[0] : rev[0];
+    if (rev.length) return rev[0];
+    if (nw.length) return nw[0];
+    const ahead = cand.filter(c => { const s = srsOf(c.zh); return isLearning(s) && s.due <= now + SRS.learnAhead * MIN; }).sort(byDue);
+    if (ahead.length) return ahead[0];
+    if (allowAhead){
+      // study ahead: soonest-due cards first, then new cards past today's limit
+      const later = cand.filter(c => srsOf(c.zh).st !== "new").sort(byDue);
+      if (later.length) return later[0];
+      const extraNew = cand.filter(c => srsOf(c.zh).st === "new");
+      if (extraNew.length) return extraNew[0];
+    }
+    return null;
+  };
+  return tryPick(ses.lastZh) || tryPick(null);
+}
+
+/* Bring over progress from the old right/wrong tracker, once */
+function migrateStats(){
+  if (S.srs) return;
+  S.srs = {};
+  const today = dayStart();
+  Object.keys(S.stats || {}).forEach(zh => {
+    const st = S.stats[zh];
+    if (!st || !st.seen) return;
+    const net = (st.wrong || 0) - (st.right || 0);
+    S.srs[zh] = {
+      st:"review", step:0, ivl:1, reps:st.seen, lapses:st.wrong || 0,
+      ease: Math.max(SRS.minEase, Math.min(2.5, 2.5 - 0.15 * Math.max(0, net))),
+      due: today
+    };
+  });
+  save();
+}
+
+function startSession(opts){
+  const pool = opts.pool;
+  if (!pool.length) return;
+  ses = {
+    mode: opts.mode,
+    target: opts.mode === "count" ? Math.min(opts.amount, 999) : 0,
+    endsAt: opts.mode === "time" ? Date.now() + opts.amount * 60000 : 0,
+    totalMs: opts.mode === "time" ? opts.amount * 60000 : 0,
+    pool: pool,
+    picks: 0, lastZh: null,
+    done: 0, right: 0, wrong: 0,
+    missed: [], flagged: [],
+    timeUp: false
+  };
+  show("study");
+  if (tick) clearInterval(tick);
+  if (ses.mode === "time") tick = setInterval(paintMeter, 1000);
+  nextCard();
+}
+
+function nextCard(){
+  if (!ses) return;
+  if (ses.mode === "count" && ses.done >= ses.target) return finish();
+  if (ses.mode === "time" && ses.timeUp) return finish();
+  const next = pickNext(ses.mode !== "due");
+  if (!next) return finish();
+  ses.current = next;
+  ses.picks++;
+  shown = false;
+  ses.revealed = false;
+  ses.played = { front:false, back:false };
+  paintCard();
+  paintMeter();
+}
+
+function paintMeter(){
+  if (!ses) return;
+  const tag = ses.current ? ' <span class="stag ' + srsOf(ses.current.zh).st + '">' + srsOf(ses.current.zh).st + '</span>' : "";
+  if (ses.mode === "due"){
+    const k = poolCounts(ses.pool);
+    const left = k.nw + k.learn + k.due;
+    $("#meterLabel").innerHTML = '<b>' + left + '</b> left' + tag;
+    $("#mBar").style.width = (ses.done / Math.max(1, ses.done + left) * 100) + "%";
+  } else if (ses.mode === "count"){
+    $("#meterLabel").innerHTML = 'Card <b>' + Math.min(ses.done + 1, ses.target) + '</b> of <b>' + ses.target + '</b>' + tag;
+    $("#mBar").style.width = (ses.done / ses.target * 100) + "%";
+  } else {
+    const left = Math.max(0, ses.endsAt - Date.now());
+    const m = Math.floor(left / 60000), s = Math.floor(left % 60000 / 1000);
+    if (left <= 0 && !ses.timeUp){
+      ses.timeUp = true;
+      clearInterval(tick);
+    }
+    $("#meterLabel").innerHTML = ses.timeUp
+      ? '<span class="timeup">Time — finish this card</span>'
+      : 'Time left <b>' + m + ":" + String(s).padStart(2,"0") + '</b> · <b>' + ses.done + '</b> done';
+    const elapsed = ses.totalMs - left;
+    $("#mBar").style.width = Math.min(100, elapsed / ses.totalMs * 100) + "%";
+  }
+}
+
+/* One emoji per Chinese character, same for that character everywhere */
+const EMOJI = {"我": "🙋", "你": "👉", "他": "👨", "她": "👩", "好": "👍", "大": "🐘", "小": "🐭", "多": "➕", "少": "➖", "人": "🧍", "水": "💧", "火": "🔥", "山": "⛰️", "天": "🌤️", "日": "☀️", "月": "🌙", "年": "📅", "家": "🏠", "门": "🚪", "车": "🚗", "书": "📖", "猫": "🐱", "狗": "🐶", "鸟": "🐦", "鱼": "🐟", "吃": "🍽️", "喝": "🥤", "看": "👀", "听": "👂", "说": "🗣️", "走": "🚶", "跑": "🏃", "买": "🛒", "卖": "🏷️", "来": "👋", "去": "🚀", "坐": "🪑", "站": "🧍‍♂️", "开": "🔓", "关": "🔒", "手": "✋", "口": "👄", "心": "❤️", "头": "🙆", "上": "⬆️", "下": "⬇️", "前": "⏩", "后": "⏪", "左": "⬅️", "右": "➡️", "热": "🥵", "冷": "🥶", "快": "🐇", "慢": "🐢", "新": "✨", "高": "🦒", "忙": "🏃‍♂️", "累": "😩", "钱": "💰", "米": "🍚", "谢": "🙏", "再": "🔁", "见": "👁️", "朋": "🤝", "友": "🫂", "老": "👴", "师": "👨‍🏫", "学": "🎓", "生": "🌱", "医": "⚕️", "校": "🏫", "院": "🏥", "商": "🏬", "店": "🏪", "饭": "🍛", "馆": "🏛️", "中": "🎯", "国": "🗺️", "美": "🌸", "今": "📍", "明": "💡", "昨": "⏮️", "早": "🌅", "晚": "🌆", "现": "👁️‍🗨️", "在": "📌", "时": "🕐", "间": "↔️", "星": "⭐", "期": "🗓️", "妈": "👩‍👧", "爸": "👨‍👦", "孩": "🧒", "子": "👶", "儿": "👦", "女": "👧", "咖": "☕", "啡": "🫘", "苹": "🍏", "果": "🍎", "面": "🍜", "条": "🥢", "鸡": "🐔", "蛋": "🥚", "牛": "🐄", "奶": "🥛", "机": "⚙️", "电": "⚡", "脑": "🧠", "话": "💬", "工": "🛠️", "作": "💼", "公": "🏢", "司": "👔", "飞": "✈️", "汽": "💨", "房": "🏡", "气": "🌬️", "名": "📛", "字": "🔤", "问": "❓", "题": "📝", "喜": "😊", "欢": "🥳", "知": "🧐", "道": "🛣️", "觉": "💭", "得": "🏆", "认": "🔍", "识": "🤓", "习": "✍️", "始": "🏁", "帮": "🆘", "助": "🤲", "休": "🛋️", "息": "😮‍💨", "睡": "😴", "步": "👣", "便": "👌", "宜": "🪙", "漂": "🛶", "亮": "🌟", "兴": "😄", "对": "✅", "不": "🚫", "起": "🌄", "吗": "❔", "很": "💯", "叫": "📣", "什": "🤷", "么": "〰️", "是": "🟰", "哪": "🧭", "文": "📜", "白": "⬜", "请": "🙇", "一": "1️⃣", "遍": "🔂", "点": "🔘", "会": "🤹", "英": "🇬🇧", "语": "🗨️", "这": "👇", "个": "📦", "太": "‼️", "贵": "💎", "了": "✔️", "洗": "🧼", "里": "📥", "要": "🙌", "杯": "🍵", "饿": "😋", "渴": "🏜️", "们": "👥", "吧": "😉", "没": "🈚", "系": "🔗", "有": "🈶", "两": "2️⃣", "程": "📐", "几": "🔢", "住": "🛏️", "给": "🎁", "菜": "🥬", "单": "📋", "的": "🧷", "茶": "🫖", "懂": "🧩", "等": "⏳", "安": "🕊️"};
+const isHan = ch => /[\u4e00-\u9fff]/.test(ch);
+const emo = ch => (S.emoji !== false && isHan(ch)) ? '<span class="emo" aria-hidden="true">' + (EMOJI[ch] || "·") + '</span>' : "";
+
+const showZh = () => true;   // what shows is now set per side by the card layout
+const showPy = () => true;
+const emoSolo = ch => emo(ch).replace('class="emo"', 'class="emo solo"');
+
+function tians(zh){
+  return '<div class="tians">' + Array.from(zh).map(ch => showZh()
+    ? '<div class="tcol"><div class="tian"><span>' + esc(ch) + '</span></div>' + emo(ch) + '</div>'
+    : '<div class="tcol" style="margin:0 6px">' + emoSolo(ch) + '</div>').join("") + '</div>';
+}
+
+function sentenceHTML(zh){
+  if (!showZh()) return Array.from(zh).filter(isHan).map(ch => '<span class="cw">' + emoSolo(ch) + '</span>').join("");
+  if (S.emoji === false) return esc(zh);
+  return Array.from(zh).map(ch => isHan(ch)
+    ? '<span class="cw"><span>' + esc(ch) + '</span>' + emo(ch) + '</span>'
+    : '<span class="cw"><span>' + esc(ch) + '</span></span>').join("");
+}
+
+function pyHTML(c){ return showPy() ? '<div class="py">' + esc(c.py) + '</div>' : ''; }
+
+function chineseBlock(c, tappable){
+  const plain = c.zh.replace(/[，。！？、]/g, "");
+  const inner = (!showZh() && S.emoji === false)
+    ? '<div class="listen">🔊 Tap to listen</div>'
+    : (c.cat !== "phrase" && plain.length <= 4)
+    ? tians(plain)
+    : '<div class="sentence">' + sentenceHTML(c.zh) + '</div>';
+  return tappable
+    ? '<div class="zhtap" data-say="' + esc(c.zh) + '" title="Play audio">' + inner + '</div>'
+    : inner;
+}
+
+function sideHTML(c, fields){
+  let out = "";
+  if (fields.includes("zh")){
+    out += chineseBlock(c, false);
+    if (fields.includes("py")) out += pyHTML(c);
+  } else if (fields.includes("py")){
+    out += '<div class="pybig">' + esc(c.py) + '</div>';
+  }
+  if (fields.includes("en")) out += '<div class="prompt">' + esc(c.en) + '</div>';
+  return out;
+}
+
+function paintCard(){
+  const c = ses.current;
+  const face = $("#face");
+  $("#card").classList.remove("flip");
+  void $("#card").offsetWidth;
+  $("#card").classList.add("flip");
+
+  if (!shown){
+    // question side
+    $("#tools").hidden = S.front.includes("en");
+    $("#grade").hidden = !ses.revealed;
+    if (ses.revealed) paintIntervals();
+    $("#tapHint").hidden = false;
+    $("#tapHint").textContent = ses.revealed
+      ? "Tap to see the answer again"
+      : "Tap to see the answer";
+    face.innerHTML = sideHTML(c, S.front);
+    ses.played.front = true;
+  } else {
+    // answer side
+    $("#tools").hidden = false;
+    $("#grade").hidden = false;
+    paintIntervals();
+    $("#tapHint").hidden = false;
+    $("#tapHint").textContent = "Tap the card to flip back to the " + sideLabel(S.front).toLowerCase() + " side";
+    face.innerHTML = sideHTML(c, S.back);
+    ses.played.back = true;
+  }
+  paintSayState();
+  $("#flag").setAttribute("aria-pressed", !!S.trouble[c.zh]);
+}
+
+function hasClips(){ return Object.keys(AUDIO).length > 0; }
+
+function paintSayState(){
+  const recorded = hasClips();
+  const ok = recorded || (("speechSynthesis" in window) && zhVoices.length > 0);
+  $("#say").disabled = !ok;
+  $("#say").title = ok ? "Play audio (s)" : "No audio available on this device";
+  if (!ok) note("No recorded audio and no Chinese voice installed. Run make-audio.py to add real recordings.");
+  else note("");
+}
+
+function flip(){
+  if (!ses || !ses.current) return;
+  shown = !shown;
+  if (shown) ses.revealed = true;
+  paintCard();
+}
+
+function paintIntervals(){
+  const s = srsOf(ses.current.zh), now = Date.now();
+  [1,2,3,4].forEach(g => { $("#iv" + g).textContent = fmtIvl(schedule(s, g, now, true), now); });
+}
+
+function grade(g){
+  if (!ses || !ses.current || !ses.revealed) return;
+  const c = ses.current;
+  const ok = g > 1;
+  const st = S.stats[c.zh] || { right:0, wrong:0, seen:0 };
+  st.seen++;
+  if (ok) st.right++; else st.wrong++;
+  S.stats[c.zh] = st;
+
+  const before = srsOf(c.zh);
+  if (before.st === "new"){ newLeft(); S.today.n++; }
+  S.srs[c.zh] = schedule(before, g, Date.now());
+  save();
+
+  ses.done++;
+  ses.lastZh = c.zh;
+  if (ok){
+    ses.right++;
+  } else {
+    ses.wrong++;
+    if (!ses.missed.some(m => m.zh === c.zh)) ses.missed.push(c);
+  }
+  nextCard();
+}
+
+function toggleFlag(){
+  if (!ses || !ses.current) return;
+  const c = ses.current;
+  if (S.trouble[c.zh]){
+    delete S.trouble[c.zh];
+    ses.flagged = ses.flagged.filter(f => f.zh !== c.zh);
+  } else {
+    S.trouble[c.zh] = { zh:c.zh, py:c.py, en:c.en, cat:c.cat, ts:Date.now() };
+    if (!ses.flagged.some(f => f.zh === c.zh)) ses.flagged.push(c);
+  }
+  save();
+  $("#flag").setAttribute("aria-pressed", !!S.trouble[c.zh]);
+  $("#troubleCount").textContent = troubleList().length;
+}
+
+function finish(){
+  if (tick) clearInterval(tick);
+  const total = ses.right + ses.wrong;
+  $("#sRight").textContent = ses.right;
+  $("#sWrong").textContent = ses.wrong;
+  $("#sPct").textContent = total ? Math.round(ses.right / total * 100) + "%" : "—";
+  $("#doneSub").textContent = total
+    ? "You answered " + total + (total === 1 ? " card." : " cards.")
+    : "No cards answered.";
+  const now = Date.now(), tomorrow = dayStart() + DAY;
+  let soon = 0, tmr = 0, nextAt = Infinity;
+  ses.pool.forEach(c => {
+    const s = srsOf(c.zh);
+    if (s.st === "new") return;
+    if (s.due <= now + SRS.learnAhead * MIN) soon++;
+    else { nextAt = Math.min(nextAt, s.due); if (s.due <= tomorrow) tmr++; }
+  });
+  const bits = [];
+  if (soon) bits.push(soon + (soon === 1 ? " card is" : " cards are") + " ready again now");
+  if (tmr) bits.push(tmr + " due by tomorrow");
+  if (!soon && nextAt < Infinity) bits.push("next review in " + fmtWait(nextAt - now));
+  $("#nextUp").textContent = bits.length ? bits.join(" · ").replace(/^./, m => m.toUpperCase()) + "." : "";
+
+  $("#doneMissed").innerHTML = ses.missed.length
+    ? '<p class="listhead">Missed this session</p>' + rowsHTML(ses.missed, false)
+    : "";
+  $("#doneFlagged").innerHTML = ses.flagged.length
+    ? '<p class="listhead">Added to 生词本</p>' + rowsHTML(ses.flagged, false)
+    : "";
+  $("#againMissed").hidden = ses.missed.length === 0;
+  show("done");
+}
+
+function rowsHTML(items, removable){
+  return '<ul class="rows">' + items.map(c =>
+    '<li>' +
+      '<span class="zh">' + esc(c.zh) + '</span>' +
+      '<span class="meta"><em>' + esc(c.py) + '</em>' + esc(c.en) + '</span>' +
+      '<button type="button" data-say="' + esc(c.zh) + '" title="Play">音</button>' +
+      (removable ? '<button type="button" data-drop="' + esc(c.zh) + '" title="Remove">×</button>' : '') +
+    '</li>').join("") + '</ul>';
+}
+
+/* ============================================================
+   TROUBLE LIST SCREEN
+   ============================================================ */
+function paintList(){
+  const items = troubleList().sort((a,b) => (S.trouble[b.zh].ts||0) - (S.trouble[a.zh].ts||0));
+  $("#listBody").innerHTML = items.length
+    ? rowsHTML(items, true)
+    : '<p class="empty">Nothing flagged yet. While you study, tap 生 on a card whose pronunciation gives you trouble and it lands here.</p>';
+  $("#studyTrouble").hidden = items.length === 0;
+  $("#copyTrouble").hidden = items.length === 0;
+  $("#troubleCount").textContent = items.length;
+}
+
+document.addEventListener("click", e => {
+  const sayBtn = e.target.closest("[data-say]");
+  if (sayBtn){ say(sayBtn.dataset.say); return; }
+  const dropBtn = e.target.closest("[data-drop]");
+  if (dropBtn){
+    delete S.trouble[dropBtn.dataset.drop];
+    save(); paintList(); return;
+  }
+});
+
+/* ============================================================
+   WIRING
+   ============================================================ */
+$("#card").addEventListener("click", e => {
+  if (e.target.closest(".tool") || e.target.closest("[data-say]")) return;
+  flip();
+});
+$("#say").addEventListener("click", () => ses && ses.current && say(ses.current.zh));
+$("#flag").addEventListener("click", toggleFlag);
+$("#grade").addEventListener("click", e => {
+  const b = e.target.closest("[data-g]");
+  if (b) grade(Number(b.dataset.g));
+});
+
+$("#start").addEventListener("click", () => {
+  startSession({ pool: poolFor(pick), mode: pick.mode, amount: pick.amount });
+});
+$("#quit").addEventListener("click", () => { if (ses) finish(); });
+$("#newSession").addEventListener("click", () => { show("setup"); paintSetup(); });
+$("#againMissed").addEventListener("click", () => {
+  const missed = ses.missed.slice();
+  startSession({ pool: missed, mode:"due", amount: missed.length });
+});
+$("#home").addEventListener("click", () => {
+  if (tick) clearInterval(tick);
+  ses = null; show("setup"); paintSetup();
+});
+$("#openList").addEventListener("click", () => { paintList(); show("list"); });
+$("#backFromList").addEventListener("click", () => { show("setup"); paintSetup(); });
+$("#studyTrouble").addEventListener("click", () => {
+  const t = troubleList();
+  startSession({ pool:t, mode:"count", amount:t.length });
+});
+$("#copyTrouble").addEventListener("click", async () => {
+  const csv = "chinese,pinyin,english\n" + troubleList()
+    .map(c => '"' + c.zh + '","' + c.py + '","' + c.en.replace(/"/g,'""') + '"').join("\n");
+  try {
+    await navigator.clipboard.writeText(csv);
+    $("#copyTrouble").textContent = "Copied";
+    setTimeout(() => { $("#copyTrouble").textContent = "Copy as CSV"; }, 1600);
+  } catch(e) {
+    $("#copyTrouble").textContent = "Couldn't copy";
+    setTimeout(() => { $("#copyTrouble").textContent = "Copy as CSV"; }, 1600);
+  }
+});
+
+/* settings */
+const dlg = $("#settings");
+$("#openSet").addEventListener("click", () => { paintVoiceList(); paintDiag(); dlg.showModal(); });
+
+function paintDiag(msg){
+  const el = $("#diag");
+  if (msg){ el.textContent = msg; return; }
+  const n = Object.keys(AUDIO).length;
+  if (n){
+    el.textContent = n + " recorded clips embedded — the system voice is only used for anything not covered.";
+    return;
+  }
+  if (!("speechSynthesis" in window)){ el.textContent = "This browser has no speech support."; return; }
+  const all = speechSynthesis.getVoices().length;
+  el.textContent = zhVoices.length
+    ? zhVoices.length + " Chinese voice" + (zhVoices.length === 1 ? "" : "s") + " found, " + all + " total. Using " + (voice ? voice.name : "—") + "."
+    : "No recorded clips and no Chinese voice (" + all + " voices total). Run make-audio.py.";
+}
+
+$("#testAudio").addEventListener("click", () => {
+  const sample = Object.keys(AUDIO)[0];
+  if (sample){
+    paintDiag("Playing a recorded clip: " + sample);
+    stopClip();
+    const a = new Audio(AUDIO[sample]);
+    clip = a;
+    a.playbackRate = Math.max(0.5, Math.min(1.5, S.rate));
+    a.onended = () => paintDiag("Recorded audio works. Nothing else is needed.");
+    a.onerror = () => paintDiag("The embedded clip failed to decode — regenerate with make-audio.py.");
+    const p = a.play();
+    if (p && p.catch) p.catch(e => paintDiag("The browser blocked playback: " + e.message));
+    return;
+  }
+  if (!("speechSynthesis" in window)) return paintDiag("This browser has no speech support.");
+  pickVoice();
+  if (!zhVoices.length) return paintDiag("No recorded clips and no Chinese voice. Run make-audio.py, or use the English test below to check whether audio works at all.");
+  const synth = window.speechSynthesis;
+  try { if (synth.speaking || synth.pending) synth.cancel(); } catch(e){}
+  const u = new SpeechSynthesisUtterance("你好，这是测试。");
+  held = u;
+  u.rate = S.rate;
+  if (voice){ u.voice = voice; u.lang = voice.lang; }
+  else u.lang = "zh-CN";
+  paintDiag("Sent to " + (voice ? voice.name : "default") + "…");
+  u.onstart = () => paintDiag("Speaking now — " + (voice ? voice.name : "default") + ".");
+  u.onend   = () => paintDiag("Engine finished. If you heard nothing, the voice is installed but silent — try a different one above, or run the English test.");
+  u.onerror = ev => paintDiag("Rejected: " + ((ev && ev.error) || "unknown") + ".");
+  try { synth.speak(u); synth.resume(); }
+  catch(e){ paintDiag("Failed to start: " + e.message); }
+});
+
+$("#testEnglish").addEventListener("click", () => {
+  if (!("speechSynthesis" in window)) return paintDiag("This browser has no speech support.");
+  const synth = window.speechSynthesis;
+  const en = synth.getVoices().filter(v => /^en/i.test(v.lang));
+  if (!en.length) return paintDiag("No English voice either — the browser can't see any voices at all.");
+  try { if (synth.speaking || synth.pending) synth.cancel(); } catch(e){}
+  const u = new SpeechSynthesisUtterance("Testing, one two three.");
+  held = u;
+  u.voice = en[0];
+  u.lang = en[0].lang;
+  paintDiag("Sent to " + en[0].name + "…");
+  u.onstart = () => paintDiag("Speaking English now. If you hear this but not Chinese, the problem is the Chinese voice.");
+  u.onend   = () => paintDiag("English test finished. If you heard nothing at all, it's the browser or the system volume, not the voice.");
+  u.onerror = ev => paintDiag("English test rejected: " + ((ev && ev.error) || "unknown") + ".");
+  try { synth.speak(u); synth.resume(); }
+  catch(e){ paintDiag("Failed to start: " + e.message); }
+});
+$("#closeSet").addEventListener("click", () => dlg.close());
+$("#voiceSel").addEventListener("change", e => {
+  S.voiceURI = e.target.value;
+  voice = zhVoices.find(v => v.voiceURI === S.voiceURI) || voice;
+  save();
+  say("你好");
+});
+$("#rate").addEventListener("input", e => {
+  S.rate = Number(e.target.value);
+  $("#rateVal").textContent = S.rate.toFixed(2).replace(/0$/,"");
+  save();
+});
+$("#rate").addEventListener("change", () => say("谢谢"));
+$("#emojiOn").addEventListener("change", e => { S.emoji = e.target.checked; save(); if (ses && ses.current) paintCard(); });
+$("#newPerDay").addEventListener("change", e => { S.newPerDay = Number(e.target.value); save(); paintSetup(); });
+$("#reset").addEventListener("click", () => {
+  if (!confirm("Erase every flag and all progress? This can't be undone.")) return;
+  S.trouble = {}; S.stats = {}; S.srs = {}; S.today = null; save();
+  dlg.close(); show("setup"); paintSetup();
+});
+
+/* keyboard */
+document.addEventListener("keydown", e => {
+  if (dlg.open || $("#study").hidden) return;
+  if (e.key === " " || e.key === "Enter"){ e.preventDefault(); flip(); }
+  else if (/^[1-4]$/.test(e.key)){ e.preventDefault(); grade(Number(e.key)); }
+  else if (e.key.toLowerCase() === "s"){ e.preventDefault(); if (ses && ses.current) say(ses.current.zh); }
+  else if (e.key.toLowerCase() === "f"){ e.preventDefault(); if (ses && ses.revealed) toggleFlag(); }
+  else if (e.key === "Escape"){ e.preventDefault(); if (ses) finish(); }
+});
+
+/* SYLLABLES_START */
+const SYL = {
+"jun":{1:["军","jūn","army"],4:["郡","jùn","canton"]},
+"zun":{1:["尊","zūn","senior"],3:["撙","zǔn","to reduce or cut down on"]},
+"wang":{1:["汪","wāng","expanse of water"],2:["王","wáng","king or monarch"],3:["往","wǎng","to go"],4:["望","wàng","full moon"]},
+"kou":{1:["芤","kōu","hollow"],3:["口","kǒu","mouth"],4:["寇","kòu","to invade"]},
+"que":{1:["缺","quē","deficiency"],2:["瘸","qué","lame"],4:["却","què","but"]},
+"chu":{1:["出","chū","to go out"],2:["除","chú","to get rid of"],3:["处","chǔ","to reside"],4:["触","chù","to touch"]},
+"can":{1:["参","cān","to take part in"],2:["残","cán","to destroy"],3:["惨","cǎn","miserable"],4:["灿","càn","glorious"]},
+"shen":{1:["身","shēn","body"],2:["什","shén","what"],3:["审","shěn","to examine"],4:["甚","shèn","what"]},
+"yi":{1:["一","yī","one"],2:["疑","yí","to doubt"],3:["以","yǐ","to use"],4:["意","yì","idea"]},
+"ao":{1:["熬","āo","to boil"],2:["敖","áo","to ramble"],3:["袄","ǎo","coat"],4:["奥","ào","obscure"]},
+"su":{1:["苏","sū","to revive"],2:["俗","sú","custom"],4:["素","sù","raw silk"]},
+"xiu":{1:["修","xiū","to decorate"],3:["朽","xiǔ","rotten"],4:["秀","xiù","handsome"]},
+"ming":{2:["明","míng","bright"],3:["酩","mǐng","drunk"],4:["命","mìng","life"]},
+"zui":{3:["嘴","zuǐ","mouth"],4:["最","zuì","most"]},
+"an":{1:["安","ān","content"],3:["俺","ǎn","I"],4:["按","àn","to press"]},
+"dao":{1:["刀","dāo","knife"],3:["导","dǎo","to transmit"],4:["到","dào","to"]},
+"fan":{1:["翻","fān","to turn over"],2:["凡","fán","ordinary"],3:["反","fǎn","contrary"],4:["犯","fàn","to violate"]},
+"mao":{1:["猫","māo","cat"],2:["毛","máo","hair"],3:["卯","mǎo","mortise"],4:["贸","mào","commerce"]},
+"lian":{2:["连","lián","to link"],3:["脸","liǎn","face"],4:["练","liàn","to practice"]},
+"jiong":{1:["扃","jiōng","to shut or bolt a door"],3:["迥","jiǒng","distant"]},
+"en":{1:["恩","ēn","favor"],4:["摁","èn","to press"]},
+"qie":{1:["切","qiē","to cut"],2:["茄","qié","eggplant"],3:["且","qiě","and"],4:["窃","qiè","to steal"]},
+"na":{2:["拿","ná","to hold"],3:["哪","nǎ","how"],4:["纳","nà","to receive"]},
+"jie":{1:["接","jiē","to receive"],2:["节","jié","festival"],3:["解","jiě","to divide"],4:["界","jiè","boundary"]},
+"huang":{1:["荒","huāng","desolate"],2:["黄","huáng","yellow"],3:["晃","huǎng","to dazzle"]},
+"ju":{1:["居","jū","to reside"],2:["局","jú","narrow"],3:["举","jǔ","to lift"],4:["具","jù","tool"]},
+"xie":{1:["些","xiē","classifier indicating a small…"],2:["协","xié","to cooperate"],3:["写","xiě","to write"],4:["谢","xiè","to thank"]},
+"san":{1:["三","sān","three"],3:["散","sǎn","scattered"]},
+"dun":{1:["敦","dūn","kindhearted"],3:["盹","dǔn","doze"],4:["顿","dùn","to stop"]},
+"nuan":{3:["暖","nuǎn","warm"]},
+"lu":{1:["撸","lū","to rub one's hand along"],2:["卢","lú","black"],3:["鲁","lǔ","crass"],4:["路","lù","road"]},
+"yin":{1:["因","yīn","cause"],2:["银","yín","silver"],3:["引","yǐn","to draw"],4:["印","yìn","to print"]},
+"xian":{1:["先","xiān","early"],2:["贤","xián","worthy or virtuous person"],3:["显","xiǎn","to make visible"],4:["现","xiàn","to appear"]},
+"fa":{1:["发","fā","to send out"],2:["罚","fá","to punish"],3:["法","fǎ","law"],4:["珐","fà","enamel ware"]},
+"jian":{1:["间","jiān","between"],3:["简","jiǎn","simple"],4:["见","jiàn","to see"]},
+"ye":{1:["耶","yē","(phonetic ye)"],2:["爷","yé","grandpa"],3:["也","yě","also"],4:["业","yè","line of business"]},
+"wan":{1:["湾","wān","bay"],2:["完","wán","to finish"],3:["晚","wǎn","evening"],4:["万","wàn","ten thousand"]},
+"liu":{1:["溜","liū","to slip away"],2:["流","liú","to flow"],3:["柳","liǔ","willow"],4:["六","liù","six"]},
+"bie":{1:["憋","biē","to choke"],2:["别","bié","to leave"],3:["瘪","biě","deflated"]},
+"shao":{1:["烧","shāo","to burn"],2:["韶","sháo","(music)"],3:["少","shǎo","few"],4:["绍","shào","to continue"]},
+"hu":{1:["乎","hū","in"],2:["胡","hú","non-Han people, esp. from…"],3:["虎","hǔ","tiger"],4:["护","hù","to protect"]},
+"feng":{1:["风","fēng","wind"],2:["逢","féng","to meet by chance"],3:["讽","fěng","to satirize"],4:["奉","fèng","to offer"]},
+"xu":{1:["须","xū","must"],2:["徐","xú","slowly"],3:["许","xǔ","to allow"],4:["续","xù","to continue"]},
+"mai":{2:["埋","mái","to bury"],3:["买","mǎi","to buy"],4:["卖","mài","to sell"]},
+"zu":{1:["租","zū","to hire"],2:["足","zú","foot"],3:["组","zǔ","to form"]},
+"ci":{1:["疵","cī","blemish"],2:["词","cí","word"],3:["此","cǐ","this"],4:["次","cì","next in sequence"]},
+"huan":{1:["欢","huān","joyous"],2:["环","huán","ring"],3:["缓","huǎn","slow"],4:["换","huàn","to exchange"]},
+"tang":{1:["汤","tāng","soup"],2:["唐","táng","to exaggerate"],3:["躺","tǎng","to recline"],4:["趟","tàng","classifier for times, round…"]},
+"she":{1:["奢","shē","extravagant"],2:["折","shé","to snap"],3:["舍","shě","to give up"],4:["社","shè","society"]},
+"sa":{1:["撒","sā","to let go"],3:["洒","sǎ","to sprinkle"],4:["飒","sà","sound of wind"]},
+"duo":{1:["多","duō","many"],2:["夺","duó","to seize"],3:["朵","duǒ","flower"],4:["堕","duò","to fall"]},
+"tuo":{1:["托","tuō","prop"],2:["陀","tuó","(phonetic)"],3:["妥","tuǒ","suitable"],4:["唾","tuò","saliva"]},
+"hun":{1:["婚","hūn","to marry"],2:["混","hún","confused"],4:["诨","hùn","jest"]},
+"e":{1:["婀","ē","graceful"],2:["额","é","forehead"],4:["饿","è","to be hungry"]},
+"fu":{1:["夫","fū","husband"],2:["服","fú","clothes"],3:["府","fǔ","seat of government"],4:["复","fù","to go and return"]},
+"nü":{3:["女","nǚ","female"],4:["衄","nǜ","to bleed from the nose"]},
+"ding":{1:["丁","dīng","fourth of the ten Heavenly…"],3:["顶","dǐng","apex"],4:["定","dìng","to set"]},
+"qi":{1:["期","qī","period"],2:["其","qí","his"],3:["起","qǐ","to rise"],4:["气","qì","gas"]},
+"zhang":{1:["张","zhāng","to open up"],3:["掌","zhǎng","palm of the hand"],4:["丈","zhàng","measure of length, ten Chinese…"]},
+"shang":{1:["商","shāng","commerce"],3:["赏","shǎng","to bestow"],4:["上","shàng","on top"]},
+"xia":{1:["瞎","xiā","blind"],2:["侠","xiá","knight-errant"],4:["下","xià","down"]},
+"bu":{1:["哺","bū","to eat"],2:["醭","bú","mold on liquids"],3:["补","bǔ","to repair"],4:["不","bù","(negative prefix)"]},
+"gai":{1:["该","gāi","should"],3:["改","gǎi","to change"],4:["概","gài","general"]},
+"chou":{1:["抽","chōu","to draw out"],2:["仇","chóu","hatred"],3:["丑","chǒu","clown"],4:["臭","chòu","stench"]},
+"pi":{1:["批","pī","to ascertain"],2:["皮","pí","leather"],3:["癖","pǐ","habit"],4:["屁","pì","fart"]},
+"shi":{1:["师","shī","teacher"],2:["时","shí","o'clock"],3:["使","shǐ","to make"],4:["是","shì","is"]},
+"qiu":{1:["秋","qiū","autumn"],2:["求","qiú","to seek"],3:["糗","qiǔ","dry rations"]},
+"bing":{1:["兵","bīng","soldiers"],3:["丙","bǐng","third of the ten Heavenly Stems…"],4:["并","bìng","and"]},
+"cheng":{1:["撑","chēng","to support"],2:["成","chéng","to succeed"],3:["逞","chěng","to show off"]},
+"diu":{1:["丢","diū","to lose"]},
+"ya":{1:["压","yā","to press"],2:["牙","yá","tooth"],3:["雅","yǎ","elegant"],4:["亚","yà","second"]},
+"zhong":{1:["中","zhōng","within"],3:["种","zhǒng","seed"],4:["众","zhòng","many"]},
+"chuan":{1:["穿","chuān","to wear"],2:["传","chuán","to pass on"],3:["喘","chuǎn","to gasp"],4:["串","chuàn","to string together"]},
+"dan":{1:["单","dān","bill"],3:["胆","dǎn","gall bladder"],4:["但","dàn","but"]},
+"zhu":{1:["诸","zhū","all"],2:["逐","zhú","to pursue"],3:["主","zhǔ","owner"],4:["住","zhù","to live"]},
+"nai":{3:["乃","nǎi","to be"],4:["耐","nài","to bear"]},
+"jiu":{1:["究","jiū","after all"],3:["九","jiǔ","nine"],4:["就","jiù","at once"]},
+"zhe":{1:["遮","zhē","to cover up"],2:["哲","zhé","wise"],3:["者","zhě","one who ..."],4:["这","zhè","this"]},
+"yao":{1:["要","yāo","to demand"],2:["摇","yáo","to shake"],3:["咬","yǎo","to bite"],4:["药","yào","leaf of the iris"]},
+"zhi":{1:["之","zhī","(possessive particle, literary…"],2:["直","zhí","straight"],3:["指","zhǐ","finger"],4:["至","zhì","to arrive"]},
+"zha":{1:["渣","zhā","slag"],2:["炸","zhá","to deep fry"],3:["眨","zhǎ","to blink"],4:["诈","zhà","to cheat"]},
+"ping":{1:["乒","pīng","ping"],2:["平","píng","flat"]},
+"pang":{1:["乓","pāng","bang"],2:["旁","páng","one side"],3:["耪","pǎng","to hoe"],4:["胖","pàng","fat"]},
+"guai":{1:["乖","guāi","obedient, well-behaved"],3:["拐","guǎi","to turn"],4:["怪","guài","bewildering"]},
+"sheng":{1:["生","shēng","to be born"],2:["绳","shéng","rope"],3:["省","shěng","to save"],4:["胜","shèng","victory"]},
+"mie":{1:["乜","miē","to squint"],4:["灭","miè","to extinguish or put out"]},
+"ji":{1:["机","jī","machine"],2:["及","jí","and"],3:["己","jǐ","self"],4:["计","jì","to calculate"]},
+"ru":{2:["如","rú","as"],3:["汝","rǔ","thou"],4:["入","rù","to enter"]},
+"qian":{1:["千","qiān","thousand"],2:["前","qián","front"],3:["遣","qiǎn","to dispatch"],4:["欠","qiàn","deficient"]},
+"gan":{1:["干","gān","dry"],3:["感","gǎn","to feel"],4:["淦","gàn","name of a river"]},
+"luan":{2:["鸾","luán","mythical bird related to phoenix"],3:["卵","luǎn","egg"],4:["乱","luàn","in confusion or disorder"]},
+"liao":{1:["撩","liāo","to lift up"],2:["疗","liáo","to treat"],3:["钌","liǎo","ruthenium"],4:["料","liào","material"]},
+"yu":{1:["迂","yū","literal-minded"],2:["于","yú","to go"],3:["语","yǔ","dialect"],4:["欲","yù","desire"]},
+"er":{2:["而","ér","and"],3:["尔","ěr","thus"],4:["二","èr","two"]},
+"yun":{1:["晕","yūn","confused"],2:["云","yún","to say"],3:["允","yǔn","just"],4:["运","yùn","to move"]},
+"wu":{1:["屋","wū","house"],2:["无","wú","not to have"],3:["五","wǔ","five"],4:["物","wù","thing"]},
+"jing":{1:["经","jīng","classics"],3:["景","jǐng","scenery"],4:["境","jìng","border"]},
+"gen":{1:["根","gēn","root"],2:["哏","gén","funny"],4:["亘","gèn","extending all the way across"]},
+"zhai":{1:["斋","zhāi","to fast or abstain from meat,…"],2:["宅","zhái","residence"],3:["窄","zhǎi","narrow"],4:["债","zhài","debt"]},
+"kang":{1:["康","kāng","healthy"],4:["抗","kàng","to resist"]},
+"jiao":{1:["教","jiāo","to teach"],2:["嚼","jiáo","to chew"],3:["角","jiǎo","angle"],4:["叫","jiào","to shout"]},
+"hai":{1:["咳","hāi","sound of sighing"],2:["还","hái","still"],3:["海","hǎi","ocean"],4:["害","hài","to do harm to"]},
+"heng":{1:["哼","hēng","to groan"],2:["横","héng","horizontal"]},
+"xiang":{1:["相","xiāng","each other"],2:["详","xiáng","detailed"],3:["想","xiǎng","to think"],4:["向","xiàng","towards"]},
+"ting":{1:["听","tīng","to listen"],2:["停","tíng","to stop"],3:["挺","tǐng","straight"]},
+"liang":{2:["量","liáng","to measure"],3:["两","liǎng","two"],4:["亮","liàng","bright"]},
+"ren":{2:["人","rén","person"],3:["忍","rěn","to bear"],4:["任","rèn","to assign"]},
+"ze":{2:["则","zé","but"],4:["仄","zè","to tilt"]},
+"pu":{1:["仆","pū","to fall forward"],2:["蒲","pú","refers to various…"],3:["普","pǔ","general"],4:["曝","pù","to air"]},
+"jin":{1:["金","jīn","gold"],3:["尽","jǐn","to the greatest extent"],4:["进","jìn","to go forward"]},
+"reng":{1:["扔","rēng","to throw"],2:["仍","réng","still"]},
+"cong":{1:["聪","cōng","quick at hearing"],2:["从","cóng","from"]},
+"zi":{1:["资","zī","resources"],3:["子","zǐ","son"],4:["自","zì","self"]},
+"ta":{1:["他","tā","he or him"],3:["塔","tǎ","pagoda"],4:["踏","tà","to tread"]},
+"tong":{1:["通","tōng","to go through"],2:["同","tóng","(used in given names)"],3:["统","tǒng","to gather"],4:["痛","tòng","ache"]},
+"dai":{1:["待","dāi","to stay"],3:["逮","dǎi","to catch"],4:["代","dài","to substitute"]},
+"ling":{2:["灵","líng","quick"],3:["领","lǐng","neck"],4:["令","lìng","to order"]},
+"mu":{3:["母","mǔ","mother"],4:["目","mù","eye"]},
+"yang":{1:["央","yāng","center"],2:["阳","yáng","positive"],3:["养","yǎng","to raise"],4:["样","yàng","manner"]},
+"fen":{1:["分","fēn","to divide"],2:["焚","fén","to burn"],3:["粉","fěn","powder"],4:["份","fèn","classifier for gifts,…"]},
+"fang":{1:["方","fāng","square"],2:["房","fáng","house"],3:["访","fǎng","to visit"],4:["放","fàng","to put"]},
+"huo":{2:["活","huó","to live"],3:["火","huǒ","fire"],4:["或","huò","maybe"]},
+"bai":{1:["掰","bāi","to break off or break open sth…"],2:["白","bái","white"],3:["百","bǎi","hundred"],4:["拜","bài","to pay respect"]},
+"bo":{1:["波","bō","wave"],2:["伯","bó","father's elder brother"],3:["跛","bǒ","to limp"],4:["擘","bò","thumb"]},
+"gu":{1:["姑","gū","paternal aunt"],3:["古","gǔ","ancient"],4:["故","gù","happening"]},
+"ni":{1:["妮","nī","girl"],2:["尼","ní","Buddhist nun"],3:["你","nǐ","you"],4:["逆","nì","contrary"]},
+"ban":{1:["般","bān","sort"],3:["版","bǎn","a register"],4:["办","bàn","to do"]},
+"si":{1:["斯","sī","(phonetic)"],3:["死","sǐ","to die"],4:["四","sì","four"]},
+"jia":{1:["家","jiā","home"],2:["颊","jiá","cheeks"],3:["假","jiǎ","fake"],4:["价","jià","price"]},
+"dian":{1:["颠","diān","top"],3:["点","diǎn","point"],4:["电","diàn","lightning"]},
+"tian":{1:["天","tiān","day"],2:["田","tián","field"],3:["忝","tiǎn","to shame"]},
+"wei":{1:["威","wēi","power"],2:["为","wéi","as"],3:["伟","wěi","big"],4:["位","wèi","position"]},
+"di":{1:["低","dī","low"],2:["敌","dí","enemy"],3:["抵","dǐ","to press against"],4:["第","dì","(prefix indicating ordinal…"]},
+"zuo":{2:["昨","zuó","yesterday"],3:["左","zuǒ","left"],4:["作","zuò","to do"]},
+"you":{1:["优","yōu","excellent"],2:["由","yóu","to follow"],3:["有","yǒu","to have"],4:["又","yòu","again"]},
+"zhan":{1:["占","zhān","to observe"],3:["展","zhǎn","to spread out"],4:["战","zhàn","to fight"]},
+"he":{1:["喝","hē","to drink"],2:["和","hé","and"],4:["贺","hè","to congratulate"]},
+"ning":{2:["宁","níng","peaceful"],4:["佞","nìng","to flatter"]},
+"yong":{1:["拥","yōng","to hold"],2:["颙","yóng","grand"],3:["永","yǒng","forever"],4:["用","yòng","to use"]},
+"wa":{1:["挖","wā","to dig"],2:["娃","wá","baby"],3:["瓦","wǎ","roof tile"],4:["袜","wà","socks"]},
+"pei":{1:["胚","pēi","embryo"],2:["培","péi","to bank up with earth"],4:["配","pèi","to join"]},
+"lao":{1:["捞","lāo","to fish up"],2:["劳","láo","to toil"],3:["老","lǎo","prefix used before the surname…"],4:["络","lào","small net"]},
+"tiao":{1:["挑","tiāo","to carry on a shoulder pole"],2:["条","tiáo","strip"],3:["窕","tiǎo","quiet and secluded"],4:["跳","tiào","to jump"]},
+"kan":{1:["看","kān","to look after"],3:["砍","kǎn","to chop"],4:["瞰","kàn","to look down from a height"]},
+"lai":{2:["来","lái","to come"],4:["赖","lài","to depend on"]},
+"chi":{1:["吃","chī","to eat"],2:["持","chí","to hold"],3:["尺","chǐ","a Chinese foot"],4:["赤","chì","red"]},
+"kua":{1:["夸","kuā","to boast"],3:["垮","kuǎ","to collapse"],4:["跨","kuà","to step across"]},
+"li":{2:["离","lí","to leave"],3:["里","lǐ","lining"],4:["力","lì","power"]},
+"mou":{1:["哞","mōu","moo"],2:["谋","móu","to plan"],3:["某","mǒu","some"]},
+"lun":{1:["抡","lūn","to swing"],2:["伦","lún","human relationship"],4:["论","lùn","opinion"]},
+"dong":{1:["东","dōng","east"],3:["懂","dǒng","to understand"],4:["动","dòng","to move"]},
+"gong":{1:["公","gōng","public"],3:["拱","gǒng","to cup one's hands in salute"],4:["共","gòng","common"]},
+"hou":{1:["齁","hōu","to snore"],2:["侯","hóu","marquis, second of the five…"],3:["吼","hǒu","to roar"],4:["后","hòu","empress"]},
+"qin":{1:["亲","qīn","parent"],2:["勤","qín","diligent"],3:["寝","qǐn","to lie down"],4:["沁","qìn","to seep"]},
+"lü":{2:["驴","lǘ","donkey"],3:["旅","lǚ","trip"],4:["率","lǜ","rate"]},
+"bian":{1:["边","biān","side"],3:["扁","biǎn","flat"],4:["便","biàn","plain"]},
+"xi":{1:["西","xī","west"],2:["习","xí","to practice"],3:["喜","xǐ","to be fond of"],4:["系","xì","to connect"]},
+"cu":{1:["粗","cū","coarse"],2:["殂","cú","to die"],4:["促","cù","urgent"]},
+"qiao":{1:["敲","qiāo","to hit"],2:["桥","qiáo","bridge"],3:["巧","qiǎo","opportunely"],4:["壳","qiào","shell"]},
+"bao":{1:["包","bāo","to cover"],2:["雹","báo","hail"],3:["保","bǎo","to defend"],4:["报","bào","to announce"]},
+"xin":{1:["心","xīn","heart"],2:["镡","xín","guard"],4:["信","xìn","letter"]},
+"xiao":{1:["消","xiāo","to disappear"],2:["淆","xiáo","confused and disorderly"],3:["小","xiǎo","small"],4:["笑","xiào","laugh"]},
+"pai":{1:["拍","pāi","to pat"],2:["排","pái","a row"],4:["派","pài","clique"]},
+"bei":{1:["背","bēi","to be burdened"],3:["北","běi","north"],4:["被","bèi","quilt"]},
+"bi":{1:["逼","bī","to compel"],2:["鼻","bí","nose"],3:["比","bǐ","to compare"],4:["必","bì","certainly"]},
+"chang":{1:["昌","chāng","prosperous"],2:["长","cháng","length"],3:["场","chǎng","large place used for a specific…"],4:["唱","chàng","to sing"]},
+"lia":{3:["俩","liǎ","two"]},
+"cang":{1:["仓","cāng","barn"],2:["藏","cáng","to conceal"]},
+"ge":{1:["哥","gē","elder brother"],2:["格","gé","square"],3:["合","gě","100 ml"],4:["个","gè","individual"]},
+"guan":{1:["关","guān","mountain pass"],3:["管","guǎn","to take care"],4:["贯","guàn","to pierce through"]},
+"shu":{1:["书","shū","book"],2:["熟","shú","cooked"],3:["数","shǔ","to count"],4:["术","shù","method"]},
+"jue":{1:["撅","juē","to abuse"],2:["决","jué","to decide"]},
+"xing":{1:["兴","xīng","to rise"],2:["形","xíng","to appear"],3:["醒","xǐng","to wake up"],4:["性","xìng","nature"]},
+"ti":{1:["梯","tī","ladder"],2:["题","tí","topic"],3:["体","tǐ","body"],4:["替","tì","to substitute for"]},
+"kong":{1:["空","kōng","empty"],3:["恐","kǒng","afraid"],4:["控","kòng","to control"]},
+"juan":{1:["圈","juān","to confine"],3:["卷","juǎn","to roll up"],4:["绢","juàn","thin, tough silk fabric"]},
+"zhuo":{1:["桌","zhuō","table"],2:["卓","zhuó","outstanding"]},
+"wo":{1:["窝","wō","nest"],3:["我","wǒ","I"],4:["握","wò","to hold"]},
+"cai":{1:["猜","cāi","to guess"],2:["才","cái","ability"],3:["采","cǎi","to pick"],4:["菜","cài","dish"]},
+"yan":{1:["烟","yān","cigarette or pipe tobacco"],2:["言","yán","words"],3:["眼","yǎn","eye"],4:["验","yàn","to examine"]},
+"ruo":{4:["若","ruò","to seem"]},
+"pian":{1:["片","piān","disk"],2:["骈","pián","to pull side by side"],3:["谝","piǎn","to brag"],4:["骗","piàn","to cheat"]},
+"ce":{4:["策","cè","policy"]},
+"zhen":{1:["真","zhēn","really"],3:["诊","zhěn","to examine or treat medically"],4:["镇","zhèn","to press down"]},
+"ou":{1:["欧","ōu","(used for transliteration)"],3:["偶","ǒu","accidental"],4:["怄","òu","to annoy"]},
+"tou":{1:["偷","tōu","to steal"],2:["头","tóu","head"],3:["钭","tǒu","a wine flagon"],4:["透","tòu","to penetrate"]},
+"zan":{1:["簪","zān","hairpin"],3:["趱","zǎn","to hasten"],4:["赞","zàn","to praise"]},
+"gui":{1:["规","guī","compass"],3:["鬼","guǐ","ghost"],4:["贵","guì","expensive"]},
+"kui":{1:["亏","kuī","deficiency"],2:["魁","kuí","chief"],3:["跬","kuǐ","brief"],4:["溃","kuì","to be dispersed"]},
+"bang":{1:["帮","bāng","to help"],3:["膀","bǎng","upper arm"],4:["棒","bàng","stick"]},
+"cui":{1:["衰","cuī","mourning garments"],3:["璀","cuǐ","luster of gems"],4:["翠","cuì","bluish-green"]},
+"zong":{1:["宗","zōng","school"],3:["总","zǒng","always"],4:["纵","zòng","warp"]},
+"zhuan":{1:["专","zhuān","for a particular person,…"],3:["转","zhuǎn","to turn"],4:["撰","zhuàn","to compose"]},
+"sha":{1:["杀","shā","to kill"],2:["啥","shá","dialectal equivalent of…"],3:["傻","shǎ","foolish"],4:["厦","shà","tall building"]},
+"qing":{1:["清","qīng","clear"],2:["情","qíng","feeling"],3:["请","qǐng","to ask"],4:["庆","qìng","to celebrate"]},
+"lou":{1:["搂","lōu","to draw towards oneself"],2:["楼","lóu","house with more than 1 story"],3:["篓","lǒu","basket"],4:["漏","lòu","to leak"]},
+"seng":{1:["僧","sēng","Buddhist monk"]},
+"jiang":{1:["将","jiāng","will"],3:["讲","jiǎng","to speak"],4:["降","jiàng","to drop"]},
+"nong":{2:["农","nóng","peasant"]},
+"xuan":{1:["宣","xuān","to declare"],2:["玄","xuán","black"],3:["选","xuǎn","to choose"],4:["眩","xuàn","dazzling"]},
+"kuai":{3:["蒯","kuǎi","a rush"],4:["快","kuài","rapid"]},
+"bin":{1:["宾","bīn","visitor"],4:["鬓","bìn","temples"]},
+"chai":{1:["拆","chāi","to tear open"],2:["柴","chái","firewood"],4:["虿","chài","(scorpion)"]},
+"lei":{2:["雷","léi","thunder"],3:["垒","lěi","rampart"],4:["类","lèi","kind"]},
+"nuo":{2:["娜","nuó","elegant"],4:["诺","nuò","to consent"]},
+"yuan":{1:["冤","yuān","injustice"],2:["原","yuán","former"],3:["远","yuǎn","far"],4:["院","yuàn","courtyard"]},
+"xiong":{1:["兄","xiōng","elder brother"],2:["雄","xióng","male"],4:["诇","xiòng","to spy"]},
+"chong":{1:["充","chōng","to fill"],2:["重","chóng","to repeat"],3:["宠","chǒng","to love"],4:["铳","chòng","ancient firearm"]},
+"zhao":{1:["着","zhāo","move"],3:["找","zhǎo","to try to find"],4:["照","zhào","to shine"]},
+"guang":{1:["光","guāng","light"],3:["广","guǎng","wide"],4:["逛","guàng","to stroll"]},
+"ke":{1:["科","kē","branch of study"],3:["可","kě","can"],4:["克","kè","to be able to"]},
+"dui":{1:["堆","duī","to pile up"],4:["对","duì","right"]},
+"mian":{2:["眠","mián","to sleep"],3:["免","miǎn","to excuse sb"],4:["面","miàn","face"]},
+"tu":{1:["突","tū","to dash"],2:["图","tú","diagram"],3:["土","tǔ","earth"],4:["兔","tù","rabbit"]},
+"dou":{1:["都","dōu","all"],3:["斗","dǒu","dry measure for grain equal to…"],4:["读","dòu","comma"]},
+"nei":{3:["馁","něi","hungry"],4:["内","nèi","inside"]},
+"quan":{1:["悛","quān","to reform"],2:["全","quán","all"],3:["犬","quǎn","dog"],4:["劝","quàn","to advise"]},
+"ba":{1:["八","bā","eight"],2:["拔","bá","to pull up"],3:["把","bǎ","to hold"],4:["罢","bà","to stop"]},
+"ran":{2:["然","rán","correct"],3:["染","rǎn","to dye"]},
+"zai":{1:["灾","zāi","disaster"],3:["载","zǎi","to record in writing"],4:["在","zài","at"]},
+"rong":{2:["容","róng","to hold"],3:["冗","rǒng","extraneous"]},
+"mi":{1:["眯","mī","to narrow one's eyes"],2:["迷","mí","to bewilder"],3:["米","mǐ","rice"],4:["密","mì","secret"]},
+"leng":{2:["棱","léng","square beam"],3:["冷","lěng","cold"],4:["愣","lèng","to look distracted"]},
+"min":{2:["民","mín","the people"],3:["敏","mǐn","quick"]},
+"lie":{4:["列","liè","to arrange"]},
+"zhun":{1:["谆","zhūn","repeatedly"],3:["准","zhǔn","to allow"]},
+"song":{1:["松","sōng","pine"],3:["耸","sǒng","to excite"],4:["送","sòng","to deliver"]},
+"diao":{1:["雕","diāo","to carve"],4:["调","diào","to transfer"]},
+"lin":{1:["拎","līn","to lift"],2:["林","lín","woods"],3:["凛","lǐn","cold"],4:["淋","lìn","to filter"]},
+"kai":{1:["开","kāi","to open"],3:["凯","kǎi","triumphant"],4:["忾","kài","anger"]},
+"deng":{1:["登","dēng","to scale"],3:["等","děng","class"],4:["瞪","dèng","to open wide"]},
+"dang":{1:["当","dāng","dong"],3:["党","dǎng","party"],4:["荡","dàng","to wash"]},
+"han":{1:["酣","hān","intoxicated"],2:["含","hán","to keep"],3:["喊","hǎn","to yell"],4:["汉","hàn","man"]},
+"wen":{1:["温","wēn","warm"],2:["文","wén","language"],3:["稳","wěn","settled"],4:["问","wèn","to ask"]},
+"hua":{1:["花","huā","flower"],2:["华","huá","magnificent"],4:["话","huà","dialect"]},
+"yue":{1:["曰","yuē","to speak"],3:["哕","yuě","to puke"],4:["月","yuè","moon"]},
+"pan":{1:["攀","pān","to climb"],2:["盘","pán","plate"],4:["判","pàn","to judge"]},
+"pao":{1:["抛","pāo","to throw"],2:["袍","páo","gown"],3:["跑","pǎo","to run"],4:["炮","pào","cannon"]},
+"shan":{1:["山","shān","mountain"],3:["闪","shǎn","to dodge"],4:["善","shàn","good"]},
+"gua":{1:["瓜","guā","melon"],3:["寡","guǎ","few"],4:["挂","guà","to hang or suspend"]},
+"ku":{1:["哭","kū","to cry"],3:["苦","kǔ","bitter"],4:["库","kù","warehouse"]},
+"cuo":{1:["搓","cuō","to rub or roll between the…"],2:["鹾","cuó","brine"],3:["脞","cuǒ","chopped meat"],4:["错","cuò","mistake"]},
+"xue":{1:["薛","xuē","wormwood like grass"],2:["学","xué","to learn"],3:["雪","xuě","snow"],4:["血","xuè","blood"]},
+"la":{1:["拉","lā","to pull"],2:["剌","lá","to slash"],4:["落","là","to leave out"]},
+"cha":{1:["差","chā","difference"],2:["查","chá","to research"],3:["衩","chǎ","open seam of a garment"],4:["刹","chà","Buddhist monastery, temple or…"]},
+"chuang":{1:["创","chuāng","a wound"],2:["床","chuáng","bed"],3:["闯","chuǎng","to rush"],4:["怆","chuàng","mournful"]},
+"pou":{1:["剖","pōu","to cut open"],2:["裒","póu","collect"]},
+"gang":{1:["刚","gāng","hard"],3:["港","gǎng","harbor"]},
+"chan":{1:["搀","chān","to take by the arm and assist"],2:["禅","chán","dhyana"],3:["产","chǎn","to give birth"],4:["颤","chàn","to tremble"]},
+"piao":{1:["飘","piāo","to float"],2:["嫖","piáo","to visit a prostitute"],3:["缥","piǎo","misty"],4:["票","piào","ticket"]},
+"chao":{1:["超","chāo","to exceed"],2:["朝","cháo","imperial or royal court"],3:["吵","chǎo","to quarrel"]},
+"nu":{2:["奴","nú","slave"],3:["努","nǔ","to exert"],4:["怒","nù","anger"]},
+"qu":{1:["区","qū","area"],2:["渠","qú","big"],3:["取","qǔ","to take"],4:["去","qù","to go"]},
+"meng":{1:["蒙","mēng","to deceive"],2:["盟","méng","oath"],3:["猛","měng","ferocious"],4:["梦","mèng","dream"]},
+"le":{4:["乐","lè","happy"]},
+"xun":{1:["勋","xūn","medal"],2:["寻","xún","to search"],4:["训","xùn","to teach"]},
+"gou":{1:["沟","gōu","ditch"],3:["狗","gǒu","dog"],4:["构","gòu","to reach by stretching"]},
+"za":{1:["扎","zā","to tie"],2:["杂","zá","mixed"]},
+"kuang":{1:["匡","kuāng","to rectify"],2:["狂","kuáng","mad"],3:["夼","kuǎng","low ground"],4:["况","kuàng","moreover"]},
+"fei":{1:["非","fēi","to not be"],2:["肥","féi","fat"],3:["匪","fěi","bandit"],4:["费","fèi","to cost"]},
+"hui":{1:["挥","huī","to wave"],2:["回","huí","to circle"],3:["毁","huǐ","to destroy"],4:["会","huì","can"]},
+"nan":{1:["囡","nān","child"],2:["南","nán","south"],3:["赧","nǎn","blushing with shame"]},
+"ka":{1:["喀","kā","sound of coughing or vomiting"],3:["卡","kǎ","to stop"]},
+"qia":{1:["掐","qiā","to pick"],4:["恰","qià","exactly"]},
+"shou":{1:["收","shōu","to receive"],3:["手","shǒu","hand"],4:["受","shòu","to receive"]},
+"sou":{1:["艘","sōu","classifier for ships"],3:["叟","sǒu","old gentleman"],4:["嗽","sòu","cough"]},
+"rui":{2:["蕤","ruí","fringe"],3:["蕊","ruǐ","stamen"],4:["瑞","ruì","lucky"]},
+"tao":{1:["涛","tāo","big wave"],2:["逃","táo","to escape"],3:["讨","tǎo","to invite"],4:["套","tào","to cover"]},
+"tai":{1:["胎","tāi","fetus"],2:["台","tái","you"],4:["太","tài","highest"]},
+"po":{1:["颇","pō","rather"],2:["婆","pó","grandmother"],3:["叵","pǒ","not"],4:["破","pò","broken"]},
+"a":{1:["阿","ā","prefix used before monosyllabic…"]},
+"tun":{1:["吞","tūn","to swallow"],2:["屯","tún","to station"],3:["氽","tǔn","to float"],4:["褪","tùn","to slip out of sth"]},
+"fou":{3:["否","fǒu","to negate"]},
+"hang":{1:["夯","hāng","to tamp"],2:["行","háng","row"],4:["沆","hàng","a ferry"]},
+"keng":{1:["坑","kēng","hole"]},
+"shun":{3:["吮","shǔn","to suck"],4:["顺","shùn","to obey"]},
+"chui":{1:["吹","chuī","to blow"],2:["垂","chuí","to hang"]},
+"gao":{1:["高","gāo","high"],3:["搞","gǎo","to do"],4:["告","gào","to say"]},
+"zhou":{1:["州","zhōu","prefecture"],2:["轴","zhóu","axis"],3:["肘","zhǒu","elbow"],4:["宙","zhòu","eternity"]},
+"nao":{1:["孬","nāo","no good"],2:["挠","náo","to scratch"],3:["脑","nǎo","brain"],4:["闹","nào","noisy"]},
+"luo":{2:["罗","luó","gauze"],3:["裸","luǒ","naked"],4:["骆","luò","camel"]},
+"wai":{1:["歪","wāi","askew"],4:["外","wài","outside"]},
+"ai":{1:["埃","āi","dust"],2:["癌","ái","cancer"],3:["矮","ǎi","low"],4:["爱","ài","to love"]},
+"pin":{1:["拼","pīn","to piece together"],2:["贫","pín","poor"],3:["品","pǐn","article"],4:["聘","pìn","to engage"]},
+"hong":{1:["轰","hōng","explosion"],2:["红","hóng","red"],4:["讧","hòng","strife"]},
+"ha":{1:["哈","hā","ha!"]},
+"hen":{2:["痕","hén","scar"],3:["很","hěn","(adverb of degree)"],4:["恨","hèn","to hate"]},
+"geng":{1:["更","gēng","to change or replace"],3:["梗","gěng","branch"]},
+"suo":{1:["缩","suō","to withdraw"],3:["所","suǒ","actually"]},
+"chun":{1:["春","chūn","spring"],2:["纯","chún","pure"],3:["蠢","chǔn","stupid"]},
+"zao":{1:["遭","zāo","to meet by chance"],2:["凿","záo","chisel"],3:["早","zǎo","early"],4:["造","zào","to make"]},
+"nian":{1:["拈","niān","to nip"],2:["年","nián","year"],3:["辇","niǎn","handcart"],4:["念","niàn","to read"]},
+"ken":{3:["肯","kěn","to agree"],4:["裉","kèn","side seam in an upper garment"]},
+"die":{1:["跌","diē","to fall"],2:["叠","dié","to fold"]},
+"chuo":{1:["戳","chuō","to jab"],4:["绰","chuò","generous"]},
+"pa":{1:["啪","pā","bang"],2:["爬","pá","to crawl"],4:["怕","pà","to be afraid"]},
+"lang":{1:["啷","lāng","bang"],2:["郎","láng","minister"],3:["朗","lǎng","clear"],4:["浪","làng","wave"]},
+"re":{3:["惹","rě","to provoke"],4:["热","rè","to warm up"]},
+"sang":{1:["丧","sāng","mourning"],3:["嗓","sǎng","throat"]},
+"miao":{1:["喵","miāo","meow"],2:["描","miáo","to depict"],3:["秒","miǎo","second"],4:["庙","miào","temple"]},
+"qiang":{1:["枪","qiāng","gun"],2:["强","qiáng","strong"],3:["襁","qiǎng","string of copper coins"],4:["炝","qiàng","to stir-fry then cook with…"]},
+"se":{4:["色","sè","color"]},
+"chen":{1:["琛","chēn","precious stone"],2:["陈","chén","to lay out"],3:["碜","chěn","gritty"],4:["称","chèn","to fit"]},
+"weng":{1:["翁","wēng","elderly man"],3:["蓊","wěng","luxuriant vegetation"],4:["瓮","wèng","earthen jar"]},
+"hao":{1:["蒿","hāo","celery wormwood"],2:["号","háo","roar"],3:["好","hǎo","good"],4:["浩","hào","grand"]},
+"tan":{1:["贪","tān","to have a voracious desire for"],2:["谈","tán","to speak"],3:["坦","tǎn","flat"],4:["探","tàn","to explore"]},
+"cao":{1:["操","cāo","to grasp"],2:["曹","cáo","class or grade"],3:["草","cǎo","grass"]},
+"ga":{2:["嘎","gá","cackling sound"],3:["尕","gǎ","little"],4:["尬","gà","embarrassing"]},
+"du":{1:["督","dū","to supervise and direct"],2:["独","dú","alone"],3:["肚","dǔ","tripe"],4:["度","dù","to pass"]},
+"beng":{1:["崩","bēng","to collapse"],2:["甭","béng","contraction of 不用[bu4 yong4]"],3:["菶","běng","expand"],4:["蹦","bèng","to jump"]},
+"chuai":{1:["揣","chuāi","to put into"],4:["踹","chuài","to kick"]},
+"peng":{1:["砰","pēng","bang"],2:["朋","péng","friend"],3:["捧","pěng","to clasp"],4:["碰","pèng","to touch"]},
+"hei":{1:["黑","hēi","black"]},
+"ceng":{1:["噌","cēng","to scold"],2:["曾","céng","once"],4:["蹭","cèng","to rub against"]},
+"da":{1:["答","dā","to answer"],2:["打","dá","dozen"],3:["打","dǎ","to beat"],4:["大","dà","big"]},
+"pen":{1:["喷","pēn","to puff"],2:["盆","pén","basin"]},
+"ca":{1:["擦","cā","to wipe"]},
+"nie":{1:["捏","niē","to hold between the thumb and…"],4:["涅","niè","to blacken"]},
+"long":{1:["隆","lōng","sound of drums"],2:["龙","lóng","dragon"],3:["拢","lǒng","to gather together"],4:["弄","lòng","lane"]},
+"ying":{1:["应","yīng","to agree"],2:["营","yíng","camp"],3:["影","yǐng","picture"],4:["硬","yìng","hard"]},
+"rang":{2:["穰","ráng","abundant"],3:["嚷","rǎng","to blurt out"],4:["让","ràng","to yield"]},
+"nang":{1:["囔","nāng","muttering, indistinct speech"],2:["囊","náng","sack"],3:["曩","nǎng","in former times"]},
+"kun":{1:["昆","kūn","(also used for transliteration)"],3:["捆","kǔn","a bunch"],4:["困","kùn","to trap"]},
+"guo":{1:["郭","guō","outer city wall"],2:["国","guó","country"],3:["果","guǒ","fruit"],4:["过","guò","to cross"]},
+"tuan":{1:["湍","tuān","to rush"],2:["团","tuán","round"],3:["疃","tuǎn","village"],4:["彖","tuàn","to foretell the future using…"]},
+"che":{1:["车","chē","car"],3:["扯","chě","to pull"],4:["彻","chè","thorough"]},
+"man":{1:["颟","mān","dawdling"],2:["蛮","mán","barbarian"],3:["满","mǎn","to fill"],4:["慢","màn","slow"]},
+"sao":{1:["骚","sāo","trouble"],3:["扫","sǎo","to sweep"],4:["埽","sào","dike"]},
+"sai":{1:["塞","sāi","to stop up"],4:["赛","sài","to compete"]},
+"zang":{1:["脏","zāng","dirty"],4:["葬","zàng","to bury"]},
+"zhui":{1:["追","zhuī","to chase"],4:["坠","zhuì","to fall"]},
+"zeng":{1:["增","zēng","to increase"],4:["赠","zèng","to give as a present"]},
+"mo":{1:["摸","mō","to feel with the hand"],2:["模","mó","to imitate"],3:["抹","mǒ","to smear"],4:["莫","mò","do not"]},
+"huai":{2:["怀","huái","bosom"],4:["坏","huài","bad"]},
+"zhuang":{1:["装","zhuāng","adornment"],4:["状","zhuàng","accusation"]},
+"zou":{1:["诹","zōu","to choose"],3:["走","zǒu","to walk"],4:["奏","zòu","to play music"]},
+"ben":{1:["奔","bēn","to hurry"],3:["本","běn","root"],4:["笨","bèn","stupid"]},
+"shuo":{1:["说","shuō","to speak"],4:["朔","shuò","beginning"]},
+"niu":{1:["妞","niū","girl"],2:["牛","niú","ox"],3:["扭","niǔ","to turn"]},
+"mei":{2:["没","méi","(negative prefix for verbs)"],3:["美","měi","beautiful"],4:["妹","mèi","younger sister"]},
+"niang":{2:["娘","niáng","mother"],4:["酿","niàng","to ferment"]},
+"biao":{1:["标","biāo","mark"],3:["表","biǎo","exterior surface"],4:["鳔","biào","swim bladder"]},
+"lan":{2:["兰","lán","orchid"],3:["览","lǎn","to look at"],4:["烂","làn","soft"]},
+"ma":{1:["妈","mā","ma"],2:["麻","má","hemp"],3:["马","mǎ","horse"],4:["骂","mà","to scold"]},
+"niao":{3:["鸟","niǎo","bird"],4:["脲","niào","carbamide"]},
+"nen":{4:["嫩","nèn","tender"]},
+"rao":{2:["饶","ráo","rich"],3:["扰","rǎo","to disturb"],4:["绕","rào","to wind"]},
+"shuang":{1:["双","shuāng","two"],3:["爽","shuǎng","bright"]},
+"cun":{1:["村","cūn","village"],2:["存","cún","to exist"],3:["忖","cǔn","to ponder"],4:["寸","cùn","a unit of length"]},
+"sun":{1:["孙","sūn","grandson"],3:["损","sǔn","to decrease"]},
+"kuan":{1:["宽","kuān","wide"],3:["款","kuǎn","section"]},
+"kao":{1:["尻","kāo","coccyx"],3:["考","kǎo","to beat"],4:["靠","kào","to lean against or on"]},
+"cen":{2:["岑","cén","small hill"]},
+"zheng":{1:["正","zhēng","first month of the lunar year"],3:["整","zhěng","exactly"],4:["政","zhèng","political"]},
+"sui":{1:["虽","suī","although"],2:["随","suí","to follow"],3:["髓","suǐ","marrow"],4:["岁","suì","years old"]},
+"tie":{1:["贴","tiē","to stick"],3:["铁","tiě","iron"],4:["餮","tiè","gluttonous"]},
+"shuai":{1:["摔","shuāi","to throw down"],3:["甩","shuǎi","to throw"],4:["帅","shuài","handsome"]},
+"qun":{1:["逡","qūn","to shrink back"],2:["群","qún","group"]},
+"kuo":{4:["括","kuò","to enclose"]},
+"de":{2:["得","dé","to obtain"]},
+"te":{4:["特","tè","special"]},
+"mang":{2:["忙","máng","busy"],3:["莽","mǎng","thick weeds"]},
+"zen":{3:["怎","zěn","how"],4:["谮","zèn","to slander"]},
+"nin":{2:["您","nín","you"]},
+"men":{1:["闷","mēn","stuffy"],2:["门","mén","gate"],4:["焖","mèn","to cook in a covered vessel"]},
+"zhua":{1:["抓","zhuā","to grab"],3:["爪","zhuǎ","foot of an animal or bird"]},
+"shuan":{1:["拴","shuān","to tie up"],4:["涮","shuàn","to rinse"]},
+"lüe":{4:["略","lüè","plan"]},
+"tui":{1:["推","tuī","to push"],2:["颓","tuí","to crumble"],3:["腿","tuǐ","leg"],4:["退","tuì","to retreat"]},
+"rou":{2:["柔","róu","soft"],4:["肉","ròu","meat"]},
+"pie":{1:["撇","piē","to cast away"],3:["苤","piě","Brassica campestris subsp. rapa"]},
+"cuan":{1:["蹿","cuān","to leap up"],2:["攒","cuán","to bring together"],4:["窜","cuàn","to flee"]},
+"zuan":{1:["钻","zuān","to drill"],3:["纂","zuǎn","to compile"],4:["攥","zuàn","to hold"]},
+"duan":{1:["端","duān","end"],3:["短","duǎn","short"],4:["断","duàn","to break"]},
+"ri":{4:["日","rì","sun"]},
+"ang":{1:["肮","āng","dirty"],2:["昂","áng","to lift"],4:["盎","àng","abundant"]},
+"shai":{1:["筛","shāi","to filter"],4:["晒","shài","to shine on"]},
+"ruan":{3:["软","ruǎn","soft"]},
+"gun":{3:["滚","gǔn","to boil"],4:["棍","gùn","stick"]},
+"sen":{1:["森","sēn","forest"]},
+"shui":{3:["水","shuǐ","water"],4:["说","shuì","to persuade"]},
+"cou":{4:["凑","còu","to gather together, pool or…"]},
+"run":{4:["润","rùn","to moisten"]},
+"qiong":{1:["銎","qiōng","eye of an axe"],2:["穷","qióng","poor"]},
+"suan":{1:["酸","suān","sour"],4:["算","suàn","to regard as"]},
+"teng":{2:["腾","téng","to soar"]},
+"nüe":{4:["虐","nüè","oppressive"]},
+"gei":{3:["给","gěi","to"]},
+"miu":{4:["谬","miù","to deceive"]},
+"neng":{2:["能","néng","can"]},
+"ne":{4:["讷","nè","to speak slowly"]},
+"shei":{2:["谁","shéi","who"]},
+"zei":{2:["贼","zéi","thief"]}
+};
+/* SYLLABLES_END */
+/* ============================================================
+   PRONUNCIATION TAB
+   ============================================================ */
+const INIT_ORDER = ["","b","p","m","f","d","t","n","l","g","k","h","j","q","x","zh","ch","sh","r","z","c","s","y","w"];
+const FINAL_ORDER = ["a","o","e","i","u","ü","ai","ei","ao","ou","an","en","ang","eng","ong","er",
+  "ia","ie","iao","iu","ian","in","iang","ing","iong","ua","uo","uai","ui","uan","un","uang","ueng","üe","üan","ün"];
+
+function initialOf(s){ const m = s.match(/^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])/); return m ? m[1] : ""; }
+function finalOf(s){
+  const i = initialOf(s);
+  let f = s.slice(i.length);
+  if (/^[jqx]$/.test(i)) f = f.replace(/^u/, "ü");
+  return f;
+}
+function plain(p){ return p.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ü/g,"ü").toLowerCase(); }
+
+function exBtn(e){
+  return '<button class="exb" type="button" data-say="' + esc(e[0]) + '"><span class="zh">' + esc(e[0]) +
+    '</span><span class="p">' + esc(e[1]) + '</span><span class="g">' + esc(e[2]) + '</span></button>';
+}
+
+function toneSVG(pts){
+  let lv = "";
+  for (let i = 0; i < 5; i++) lv += '<line class="lv" x1="0" x2="60" y1="' + (5 + i*10) + '" y2="' + (5 + i*10) + '"/>';
+  return '<svg viewBox="0 0 60 50" preserveAspectRatio="none" aria-hidden="true">' + lv +
+    '<polyline class="ct" vector-effect="non-scaling-stroke" points="' + pts + '"/></svg>';
+}
+
+function paintTones(){
+  const cards = TONES.map(t =>
+    '<button class="tone" type="button" data-say="' + t.ex[0] + '">' + toneSVG(t.pts) +
+      '<span class="n">' + t.name + '</span>' +
+      '<span class="big">' + t.ex[1] + '<span>' + t.ex[0] + '</span></span>' +
+      '<span class="d">' + esc(t.d) + '</span></button>').join("");
+
+  const head = '<tr><th class="rh"></th><th>+ 1st</th><th>+ 2nd</th><th>+ 3rd</th><th>+ 4th</th><th>+ neutral</th></tr>';
+  const rows = TONE_PAIRS.map((r,i) => '<tr><th class="rh">' + (i+1) + (["st","nd","rd","th"][i]) + '</th>' +
+    r.map(e => '<td><button type="button" data-say="' + e[0] + '" title="' + esc(e[2]) + '"><span class="zh">' + e[0] +
+      '</span><span class="p">' + esc(e[1]) + '</span></button></td>').join("") + '</tr>').join("");
+
+  $("#pane-tones").innerHTML =
+    '<p class="lede">Mandarin has <b>four tones plus a neutral tone</b>. The same syllable in a different tone is a different word — mā is “mom”, mà is “to scold”. Tap a card to hear it.</p>' +
+    '<div class="tones">' + cards + '</div>' +
+    '<button class="playall" type="button" data-seq="妈|麻|马|骂|吗">Play mā má mǎ mà ma in a row</button>' +
+    '<div class="callout"><b>Neutral tone.</b> ' + esc(NEUTRAL.d) + ' <span style="display:inline-block;margin-top:6px">' + exBtn(NEUTRAL.ex) + ' ' + exBtn(["妈妈","māma","mom"]) + ' ' + exBtn(["谢谢","xièxie","thank you"]) + '</span></div>' +
+    '<h3 class="sh">Tone pairs <small>双音节</small></h3>' +
+    '<p>Most words are two syllables, so practising tones in pairs is the fastest way to get them right. Row is the first syllable, column the second.</p>' +
+    '<div class="scrollx"><table class="pairs">' + head + rows + '</table></div>' +
+    '<h3 class="sh">Tone changes <small>变调</small></h3>' +
+    '<p>A few tones shift depending on their neighbours. These cover almost every case you’ll meet.</p>' +
+    '<ul class="rules">' + SANDHI.map(r =>
+      '<li><b>' + esc(r.t) + '.</b> ' + esc(r.d) + '<div class="ex">' + r.ex.map(exBtn).join("") + '</div></li>').join("") + '</ul>';
+}
+
+function soundList(groups, extra){
+  return groups.map(g =>
+    '<h3 class="sh">' + g.zh + ' <small>' + esc(g.g) + '</small></h3>' +
+    '<ul class="snd">' + g.items.map(it =>
+      '<li><div class="sym">' + esc(it.s) + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + '</div>' +
+      '<div class="body"><div class="ex">' + it.ex.map(exBtn).join("") + '</div>' +
+      '<div class="like">Like ' + it.like + '</div>' +
+      (it.tip ? '<div class="tip">' + esc(it.tip) + '</div>' : '') + '</div></li>').join("") + '</ul>'
+  ).join("");
+}
+
+function paintInitials(){
+  $("#pane-initials").innerHTML =
+    '<p class="lede">An <b>initial</b> is the consonant that starts a syllable. Pinyin has 21 of them, plus y and w. Several letters don’t mean what they do in English — watch <b>b d g</b>, <b>j q x</b>, <b>z c</b> and <b>zh ch sh r</b>.</p>' +
+    '<div class="callout"><b>Six aspiration pairs.</b> b–p, d–t, g–k, j–q, zh–ch, z–c. The first of each is crisp with no puff of air; the second releases a strong puff. That puff is the whole difference.</div>' +
+    soundList(INITIALS);
+}
+
+function paintFinals(){
+  $("#pane-finals").innerHTML =
+    '<p class="lede">A <b>final</b> is everything after the initial: the vowel sound plus any -n or -ng ending. Some syllables are just a final with no initial, like 爱 ài or 二 èr.</p>' +
+    '<div class="callout"><b>-n or -ng?</b> For -n the tongue tip touches behind the upper teeth. For -ng the tip stays down and the back of the tongue closes, like the end of “sing”. 山 shān (mountain) and 上 shàng (up) differ only here.</div>' +
+    soundList(FINALS);
+}
+
+function paintRules(){
+  $("#pane-rules").innerHTML =
+    '<p class="lede">Pinyin is consistent, but it uses a few spelling shortcuts that hide what you actually say. Knowing these clears up most “why does it sound like that?” moments.</p>' +
+    '<ul class="rules">' + RULES.map(r =>
+      '<li><b>' + esc(r.t) + '.</b> ' + r.d + '<div class="ex">' + r.ex.map(exBtn).join("") + '</div></li>').join("") + '</ul>';
+}
+
+/* ---- all-syllables table ---- */
+const tbl = { tone:1, init:"all", q:"", sel:null };
+const SYL_KEYS = Object.keys(SYL).sort((a,b) => {
+  const ia = INIT_ORDER.indexOf(initialOf(a)), ib = INIT_ORDER.indexOf(initialOf(b));
+  if (ia !== ib) return ia - ib;
+  const fa = FINAL_ORDER.indexOf(finalOf(a)), fb = FINAL_ORDER.indexOf(finalOf(b));
+  return (fa < 0 ? 99 : fa) - (fb < 0 ? 99 : fb) || a.localeCompare(b);
+});
+
+function paintTableShell(){
+  $("#pane-table").innerHTML =
+    '<p class="lede">Every syllable Mandarin uses — about ' + SYL_KEYS.length + ' of them, each in up to four tones. Pick a tone, tap a syllable to hear it, and the strip on top shows all four tones with a common character for each.</p>' +
+    '<div class="sylbar">' +
+      '<div class="row1"><div class="seg" id="tblTone">' +
+        [1,2,3,4].map(t => '<button type="button" data-tone="' + t + '" aria-pressed="' + (t===tbl.tone) + '">' + ["ā","á","ǎ","à"][t-1] + '</button>').join("") +
+      '</div><input class="sylsearch" id="tblQ" type="search" placeholder="Find, e.g. zhuang or lü" autocomplete="off" autocapitalize="off" spellcheck="false"></div>' +
+      '<div class="initf" id="tblInit">' +
+        ['all'].concat(INIT_ORDER).map(i => '<button type="button" data-init="' + i + '" aria-pressed="' + (i===tbl.init) + '">' + (i === "all" ? "All" : (i || "∅")) + '</button>').join("") +
+      '</div>' +
+      '<div class="syldetail" id="tblDetail"></div>' +
+    '</div>' +
+    '<div id="tblGrid"></div>';
+  paintDetail();
+  paintGrid();
+}
+
+function paintDetail(){
+  const s = tbl.sel || "ma";
+  const d = SYL[s] || {};
+  $("#tblDetail").innerHTML = [1,2,3,4].map(t => {
+    const e = d[t];
+    return e
+      ? '<button type="button" data-say="' + e[0] + '" title="' + esc(e[2]) + '"><span class="zh">' + e[0] + '</span><span class="p">' + esc(e[1]) + '</span><span class="g">' + esc(e[2]) + '</span></button>'
+      : '<button type="button" disabled><span class="zh">·</span><span class="p">' + esc(s) + t + '</span><span class="g">not used</span></button>';
+  }).join("");
+}
+
+function paintGrid(){
+  const q = plain(tbl.q.trim()).replace(/v/g,"ü").replace(/[1-5]/g,"");
+  let keys = SYL_KEYS;
+  if (q) keys = keys.filter(k => k.startsWith(q) || k.replace(/ü/g,"u").startsWith(q));
+  else if (tbl.init !== "all") keys = keys.filter(k => initialOf(k) === tbl.init);
+
+  const groups = [];
+  keys.forEach(k => {
+    const i = initialOf(k);
+    if (!groups.length || groups[groups.length-1].i !== i) groups.push({ i, ks:[] });
+    groups[groups.length-1].ks.push(k);
+  });
+  const lbl = i => i ? i : "no initial";
+  $("#tblGrid").innerHTML = groups.length
+    ? groups.map(g => '<div class="sylgroup"><h4><b>' + esc(lbl(g.i)) + '</b>' + g.ks.length + ' syllables</h4><div class="sylgrid">' +
+        g.ks.map(k => {
+          const e = SYL[k][tbl.tone];
+          const cls = (k === tbl.sel ? "on" : "") + (e ? "" : " miss");
+          return '<button type="button" class="' + cls.trim() + '" data-syl="' + k + '" title="' + (e ? esc(e[0] + " " + e[2]) : "not used in this tone") + '">' + esc(e ? e[1] : k) + '</button>';
+        }).join("") + '</div></div>').join("")
+    : '<p class="empty">No syllable matches that.</p>';
+  $("#tblGrid").insertAdjacentHTML("beforeend", '<p class="sylcount">' + keys.length + ' syllables shown. Faded ones don’t occur in this tone.</p>');
+}
+
+function playSyl(k){
+  const d = SYL[k];
+  const e = d[tbl.tone] || d[1] || d[2] || d[3] || d[4];
+  if (e) say(e[0]);
+}
+
+/* play several clips back to back (tone demo) */
+function sayQueue(list){
+  stopClip();
+  if (list.every(t => AUDIO[t])){
+    let i = 0;
+    const next = () => {
+      if (i >= list.length) return;
+      const a = new Audio(AUDIO[list[i++]]);
+      clip = a;
+      a.playbackRate = Math.max(0.5, Math.min(1.5, S.rate));
+      a.onended = () => setTimeout(next, 250);
+      a.play().catch(() => {});
+    };
+    next();
+    return;
+  }
+  if (!("speechSynthesis" in window)) return;
+  const synth = window.speechSynthesis;
+  try { synth.cancel(); } catch(e){}
+  list.forEach(t => {
+    const u = new SpeechSynthesisUtterance(shape(t));
+    u.rate = S.rate;
+    if (voice){ u.voice = voice; u.lang = voice.lang; } else u.lang = "zh-CN";
+    synth.speak(u);
+  });
+}
+
+let soundsPainted = false, pane = "tones";
+function openSounds(){
+  if (!soundsPainted){
+    paintTones(); paintInitials(); paintFinals(); paintRules(); paintTableShell();
+    soundsPainted = true;
+  }
+  show("sounds");
+}
+
+$("#soundNav").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  pane = b.dataset.pane;
+  document.querySelectorAll("#soundNav button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  document.querySelectorAll("#sounds .pane").forEach(p => { p.hidden = p.id !== "pane-" + pane; });
+  b.scrollIntoView({ block:"nearest", inline:"nearest" });
+});
+
+$("#sounds").addEventListener("click", e => {
+  const seq = e.target.closest("[data-seq]");
+  if (seq){ sayQueue(seq.dataset.seq.split("|")); return; }
+  const t = e.target.closest("[data-tone]");
+  if (t){
+    tbl.tone = Number(t.dataset.tone);
+    document.querySelectorAll("#tblTone button").forEach(x => x.setAttribute("aria-pressed", x === t));
+    paintGrid();
+    if (tbl.sel) playSyl(tbl.sel);
+    return;
+  }
+  const ini = e.target.closest("[data-init]");
+  if (ini){
+    tbl.init = ini.dataset.init; tbl.q = ""; $("#tblQ").value = "";
+    document.querySelectorAll("#tblInit button").forEach(x => x.setAttribute("aria-pressed", x === ini));
+    paintGrid();
+    return;
+  }
+  const sy = e.target.closest("[data-syl]");
+  if (sy){
+    tbl.sel = sy.dataset.syl;
+    paintDetail(); paintGrid();
+    playSyl(tbl.sel);
+  }
+});
+document.addEventListener("input", e => {
+  if (e.target.id !== "tblQ") return;
+  tbl.q = e.target.value;
+  paintGrid();
+});
+
+$("#tabs").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.tab === "sounds") openSounds();
+  else { show(lastCardView); if (lastCardView === "setup") paintSetup(); }
+});
+
+/* boot */
+$("#rate").value = S.rate;
+$("#rateVal").textContent = String(S.rate);
+$("#emojiOn").checked = S.emoji !== false;
+$("#newPerDay").value = String(S.newPerDay || 20);
+initLayout();
+migrateStats();
+paintAmounts();
+paintSetup();
+show("setup");
+</script>
+</body>
+</html>
