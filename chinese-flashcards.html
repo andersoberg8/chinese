@@ -436,8 +436,8 @@ h3.sh + p{margin:0 0 12px;color:var(--ink-2);font-size:.88rem}
   <p class="saynote" id="sayNote" hidden></p>
 
   <div class="grade" id="grade" hidden>
-    <button class="no" data-g="1" type="button" aria-label="错 — wrong"><span class="gz">错</span><small id="iv1"></small></button>
-    <button class="yes" data-g="3" type="button" aria-label="对 — right"><span class="gz">对</span><small id="iv3"></small></button>
+    <button class="no" data-g="1" type="button" aria-label="错 — wrong"><span class="gz">错</span></button>
+    <button class="yes" data-g="3" type="button" aria-label="对 — right"><span class="gz">对</span></button>
   </div>
   <p class="kbd"><kbd>space</kbd> flip / flip back · <kbd>1</kbd> or <kbd>←</kbd> 错 wrong · <kbd>2</kbd> or <kbd>→</kbd> 对 right · <kbd>s</kbd> audio · <kbd>f</kbd> flag</p>
 </section>
@@ -1227,85 +1227,35 @@ function newLeft(){
 function srsOf(zh){ return S.srs[zh] || { st:"new" }; }
 function isLearning(s){ return s.st === "learning" || s.st === "relearning"; }
 
-function fuzz(ivl){
-  if (ivl < 3) return ivl;
-  const r = Math.max(1, Math.round(ivl * 0.05));
-  return ivl + Math.floor(Math.random() * (2*r + 1)) - r;
-}
-
-function graduate(c, ivl, now){
-  c.st = "review"; c.step = 0;
-  c.ivl = Math.min(SRS.maxIvl, ivl);
-  c.due = dayStart(now) + c.ivl * DAY;
-}
-
-/* Returns the card's new state after answering g (1 Again, 2 Hard, 3 Good, 4 Easy). Pure. */
-function schedule(c0, g, now, noFuzz){
-  const c = Object.assign({ ease:SRS.startEase, ivl:0, reps:0, lapses:0, step:0 }, c0);
-  const F = noFuzz ? (x => x) : fuzz;
-
-  if (c.st === "new"){ c.st = "learning"; c.step = 0; }
-
-  if (isLearning(c)){
-    const steps = c.st === "relearning" ? SRS.relearn : SRS.steps;
-    const relearn = c.st === "relearning";
-    if (g === 1){
-      c.step = 0; c.due = now + steps[0] * MIN;
-    } else if (g === 2){
-      const cur = steps[c.step], nxt = steps[c.step + 1];
-      c.due = now + ((c.step === 0 && nxt) ? (cur + nxt) / 2 : cur) * MIN;
-    } else if (g === 3){
-      if (c.step + 1 < steps.length){ c.step++; c.due = now + steps[c.step] * MIN; }
-      else graduate(c, relearn ? Math.max(1, c.ivl) : SRS.gradIvl, now);
-    } else {
-      graduate(c, relearn ? Math.max(1, c.ivl) + 1 : SRS.easyIvl, now);
-    }
-    return c;
+/* Scheduling — same algorithm as the Polish app (SM-2 style, right/wrong only).
+   Right: 1st time → 1 day, 2nd → 3 days, then interval × ease; ease +0.08 (max 3.0).
+   Wrong: start over, ease −0.25 (min 1.3), card comes back in ~6 minutes.
+   g is 1 (错 wrong) or 3 (对 right). Pure. */
+function schedule(c0, g, now){
+  const c = Object.assign({}, c0);
+  if (c.interval === undefined){
+    // convert a card scheduled by the old four-button algorithm
+    const ivl = c.st === "review" ? Math.max(1, c.ivl || 1) : 0;
+    c.interval = ivl;
+    c.reps = c.st === "review" ? (ivl <= 1 ? 1 : ivl <= 3 ? 2 : 3) : 0;
+    c.ease = Math.min(3.0, Math.max(1.3, c.ease || 2.5));
+    delete c.ivl; delete c.step; delete c.lapses;
   }
-
-  /* review card */
-  c.reps++;
-  if (g === 1){
-    c.lapses++;
-    c.ease = Math.max(SRS.minEase, c.ease - 0.2);
-    c.ivl = 1;
-    c.st = "relearning"; c.step = 0;
-    c.due = now + SRS.relearn[0] * MIN;
-    return c;
-  }
-  const lastReview = c.due - c.ivl * DAY;
-  const elapsed = Math.max(0, (now - lastReview) / DAY);
-  const early = now < c.due;
-  const late = early ? 0 : Math.max(0, (now - c.due) / DAY);
-  let hard, good, easy;
-  if (early){
-    // reviewing ahead of schedule: base the new interval on the time that actually passed
-    const base = Math.max(1, elapsed);
-    hard = c.ivl;
-    good = Math.max(c.ivl, Math.round(base * c.ease));
-    easy = Math.max(good + 1, Math.round(base * c.ease * SRS.easyBonus));
+  if (g > 1){
+    c.reps++;
+    if (c.reps === 1) c.interval = 1;
+    else if (c.reps === 2) c.interval = 3;
+    else c.interval = Math.max(1, Math.round(c.interval * c.ease));
+    c.ease = Math.min(3.0, c.ease + 0.08);
+    c.due = now + c.interval * DAY;
+    c.st = "review";
   } else {
-    hard = Math.max(c.ivl + 1, Math.round(c.ivl * SRS.hardMult));
-    good = Math.max(hard + 1, Math.round((c.ivl + late / 2) * c.ease));
-    easy = Math.max(good + 1, Math.round((c.ivl + late) * c.ease * SRS.easyBonus));
+    c.reps = 0; c.interval = 0;
+    c.ease = Math.max(1.3, c.ease - 0.25);
+    c.due = now + 6 * MIN;
+    c.st = c0.st === "review" || c0.st === "relearning" ? "relearning" : "learning";
   }
-  if (g === 2){ c.ease = Math.max(SRS.minEase, c.ease - 0.15); c.ivl = F(hard); }
-  else if (g === 3){ c.ivl = F(good); }
-  else { c.ease += 0.15; c.ivl = F(easy); }
-  c.ivl = Math.min(SRS.maxIvl, Math.max(1, c.ivl));
-  c.due = dayStart(now) + c.ivl * DAY;
   return c;
-}
-
-function fmtIvl(c, now){
-  if (isLearning(c)){
-    const m = Math.max(1, Math.round((c.due - now) / MIN));
-    return m < 60 ? (m <= 1 ? "<1m" : m + "m") : Math.round(m / 60) + "h";
-  }
-  const d = c.ivl;
-  if (d < 30) return d + "d";
-  if (d < 365) return (d / 30).toFixed(d < 300 ? 1 : 0).replace(/\.0$/, "") + "mo";
-  return (d / 365).toFixed(1).replace(/\.0$/, "") + "y";
 }
 
 function fmtWait(ms){
@@ -1498,7 +1448,6 @@ function paintCard(){
     // question side
     $("#tools").hidden = S.front.includes("en");
     $("#grade").hidden = !ses.revealed;
-    if (ses.revealed) paintIntervals();
     $("#tapHint").hidden = false;
     $("#tapHint").textContent = ses.revealed
       ? "Tap to see the answer again"
@@ -1509,7 +1458,6 @@ function paintCard(){
     // answer side
     $("#tools").hidden = false;
     $("#grade").hidden = false;
-    paintIntervals();
     $("#tapHint").hidden = false;
     $("#tapHint").textContent = "Tap the card to flip back to the " + sideLabel(S.front).toLowerCase() + " side";
     face.innerHTML = sideHTML(c, S.back);
@@ -1537,10 +1485,6 @@ function flip(){
   paintCard();
 }
 
-function paintIntervals(){
-  const s = srsOf(ses.current.zh), now = Date.now();
-  [1,3].forEach(g => { $("#iv" + g).textContent = fmtIvl(schedule(s, g, now, true), now); });
-}
 
 function grade(g){
   if (!ses || !ses.current || !ses.revealed) return;
