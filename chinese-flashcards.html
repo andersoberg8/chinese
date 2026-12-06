@@ -2444,7 +2444,14 @@ show("setup");
    CLOUD SYNC — Firebase (Google or email sign-in + Firestore)
    Progress lives in users/<your uid>; only you can read or write it.
    ============================================================ */
-const FIREBASE_CONFIG = null; /* FIREBASE_CONFIG_HERE */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyADyr-CYDlMVy4DWtZd99dtnbrf_IdWllY",
+  authDomain: "chinese-46a02.firebaseapp.com",
+  projectId: "chinese-46a02",
+  storageBucket: "chinese-46a02.firebasestorage.app",
+  messagingSenderId: "205104860355",
+  appId: "1:205104860355:web:5bf9b449cd460c4ac12676"
+};
 
 const V = "12.19.0";
 const msg = (html, err) => { const el = document.getElementById("syncMsg"); el.innerHTML = html; el.classList.toggle("err", !!err); };
