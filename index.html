@@ -227,6 +227,19 @@ dialog h3{font-family:var(--han);margin:0 0 18px;font-size:1.2rem;font-weight:60
 .diag{margin:10px 0 0;font-size:.78rem;color:var(--ink-2);line-height:1.5}
 .danger{background:none;border:0;color:var(--seal);font-size:.82rem;padding:10px 0 0;width:100%}
 
+/* ---------- cloud sync ---------- */
+.sync{border:1px solid var(--line);border-radius:3px;padding:12px;background:var(--paper)}
+.sync p{margin:0 0 10px;font-size:.84rem;color:var(--ink-2);line-height:1.45}
+.sync p b{color:var(--ink);font-weight:500}
+.sync button{width:100%;border-radius:3px;padding:10px;font-size:.9rem;margin-top:6px}
+.sync .go{background:var(--go);border:1px solid var(--go);color:#fff;font-weight:500}
+.sync .plain{background:none;border:1px solid var(--line);color:var(--ink-2)}
+.sync input{width:100%;box-sizing:border-box;padding:9px;margin-top:6px;border:1px solid var(--line);border-radius:3px;background:var(--card);color:var(--ink);font-size:16px}
+.sync .err{color:var(--seal)}
+.chip .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--line);margin-left:6px;vertical-align:middle}
+.chip .dot.on{background:var(--go)}
+.chip .dot.busy{background:#C9A13B}
+
 /* ---------- tabs ---------- */
 .tabs{display:flex;gap:0;margin:-8px 0 22px;border-bottom:1px solid var(--line)}
 .tabs button{
@@ -340,7 +353,7 @@ h3.sh + p{margin:0 0 12px;color:var(--ink-2);font-size:.88rem}
 <header>
   <button class="mark" id="home" type="button">生词卡<small>Chinese flashcards</small></button>
   <button class="chip" id="openList" type="button">生词本 <b id="troubleCount">0</b></button>
-  <button class="chip" id="openSet" type="button">设置</button>
+  <button class="chip" id="openSet" type="button">设置<span class="dot" id="syncDot" title="Not syncing"></span></button>
 </header>
 
 <nav class="tabs" id="tabs" role="tablist">
@@ -504,6 +517,26 @@ h3.sh + p{margin:0 0 12px;color:var(--ink-2);font-size:.88rem}
     <button class="test" id="testAudio" type="button">试听 — test the Chinese voice</button>
     <button class="test alt" id="testEnglish" type="button">Test with an English voice</button>
     <p class="diag" id="diag"></p>
+  </div>
+  <div class="row">
+    <label>Sync progress across devices</label>
+    <div class="sync" id="syncBox">
+      <p id="syncMsg">Loading…</p>
+      <div id="syncOut" hidden>
+        <button class="go" id="syncGoogle" type="button">Sign in with Google</button>
+        <button class="plain" id="syncEmailToggle" type="button">Use email and password instead</button>
+        <div id="syncEmailForm" hidden>
+          <input id="syncEmail" type="email" autocomplete="username" placeholder="Email">
+          <input id="syncPass" type="password" autocomplete="current-password" placeholder="Password (6+ characters)">
+          <button class="go" id="syncEmailIn" type="button">Sign in</button>
+          <button class="plain" id="syncEmailNew" type="button">Create account</button>
+        </div>
+      </div>
+      <div id="syncIn" hidden>
+        <button class="plain" id="syncNow" type="button">Sync now</button>
+        <button class="plain" id="syncOutBtn" type="button">Sign out</button>
+      </div>
+    </div>
   </div>
   <button class="close" id="closeSet" type="button">Done</button>
   <button class="danger" id="reset" type="button">Erase all progress and flags</button>
@@ -773,7 +806,90 @@ try {
   const raw = localStorage.getItem(KEY);
   if (raw) S = Object.assign(S, JSON.parse(raw));
 } catch (e) {}
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function saveLocal(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function save(){
+  S.updatedAt = Date.now();
+  saveLocal();
+  if (window.cloudPush) window.cloudPush();
+}
+
+/* ---------- cloud sync helpers (used by the Firebase module at the bottom) ---------- */
+// voiceURI stays on each device: every phone and computer has different voices.
+const LOCAL_ONLY = ["voiceURI"];
+const SETTING_KEYS = ["rate","autoplay","dir","emoji","newPerDay","front","back"];
+
+function cloudCopy(){
+  const o = JSON.parse(JSON.stringify(S));
+  LOCAL_ONLY.forEach(k => delete o[k]);
+  return o;
+}
+
+// Combine two saved states card by card, so studying on two devices never wipes either one out.
+function mergeState(L, R){
+  L = L || {}; R = R || {};
+  const out = {};
+  const lNewer = (L.updatedAt || 0) >= (R.updatedAt || 0);
+  const N = lNewer ? L : R;
+  SETTING_KEYS.forEach(k => { if (N[k] !== undefined) out[k] = N[k]; else if ((lNewer ? R : L)[k] !== undefined) out[k] = (lNewer ? R : L)[k]; });
+  out.updatedAt = Math.max(L.updatedAt || 0, R.updatedAt || 0);
+  out.resetAt = Math.max(L.resetAt || 0, R.resetAt || 0);
+
+  const lr = L.resetAt || 0, rr = R.resetAt || 0;
+  const sides = lr === rr ? [L, R] : (lr > rr ? [L] : [R]);   // after "erase all progress", the erased side wins
+  const keysOf = f => new Set([].concat(...sides.map(x => Object.keys(x[f] || {}))));
+
+  // stats + schedule: keep whichever device has reviewed the card more times
+  out.stats = {}; out.srs = {};
+  const cards = new Set([...keysOf("stats"), ...keysOf("srs")]);
+  cards.forEach(zh => {
+    let best = null, bestSeen = -1;
+    sides.forEach(x => {
+      const seen = ((x.stats || {})[zh] || {}).seen || 0;
+      const has = (x.stats || {})[zh] || (x.srs || {})[zh];
+      if (has && (seen > bestSeen || (seen === bestSeen && x === N))) { best = x; bestSeen = seen; }
+    });
+    if (!best) return;
+    if ((best.stats || {})[zh]) out.stats[zh] = best.stats[zh];
+    if ((best.srs || {})[zh]) out.srs[zh] = best.srs[zh];
+  });
+
+  // flagged words: the most recent flag or unflag wins
+  out.trouble = {}; out.troubleDel = {};
+  const words = new Set([...keysOf("trouble"), ...keysOf("troubleDel")]);
+  words.forEach(zh => {
+    let add = null, addTs = -1, delTs = -1;
+    sides.forEach(x => {
+      const t = (x.trouble || {})[zh];
+      if (t && (t.ts || 0) > addTs) { add = t; addTs = t.ts || 0; }
+      const d = (x.troubleDel || {})[zh];
+      if (d && d > delTs) delTs = d;
+    });
+    if (add && addTs >= delTs) out.trouble[zh] = add;
+    else if (delTs >= 0) out.troubleDel[zh] = delTs;
+  });
+
+  // today's new-card count
+  const tl = L.today, tr = R.today;
+  if (tl && tr && tl.d === tr.d) out.today = { d: tl.d, n: Math.max(tl.n || 0, tr.n || 0) };
+  else if (tl && tr) out.today = new Date(tl.d) > new Date(tr.d) ? tl : tr;
+  else out.today = tl || tr || null;
+  return out;
+}
+
+// Put merged state into the app and refresh whatever is on screen.
+function applyState(M){
+  const keep = {}; LOCAL_ONLY.forEach(k => { if (S[k] !== undefined) keep[k] = S[k]; });
+  S = Object.assign({ trouble:{}, stats:{}, rate:0.9, autoplay:false, voiceURI:"", dir:"en", emoji:true, newPerDay:20 }, M, keep);
+  if (!S.srs) S.srs = {};
+  saveLocal();
+  try {
+    $("#rate").value = S.rate; $("#rateVal").textContent = String(S.rate);
+    $("#emojiOn").checked = S.emoji !== false;
+    $("#newPerDay").value = String(S.newPerDay || 20);
+    $("#troubleCount").textContent = troubleList().length;
+    if (!$("#setup").hidden) paintSetup();
+  } catch(e){}
+}
 
 const $ = sel => document.querySelector(sel);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1456,6 +1572,7 @@ function toggleFlag(){
   const c = ses.current;
   if (S.trouble[c.zh]){
     delete S.trouble[c.zh];
+    (S.troubleDel = S.troubleDel || {})[c.zh] = Date.now();
     ses.flagged = ses.flagged.filter(f => f.zh !== c.zh);
   } else {
     S.trouble[c.zh] = { zh:c.zh, py:c.py, en:c.en, cat:c.cat, ts:Date.now() };
@@ -1528,6 +1645,7 @@ document.addEventListener("click", e => {
   const dropBtn = e.target.closest("[data-drop]");
   if (dropBtn){
     delete S.trouble[dropBtn.dataset.drop];
+    (S.troubleDel = S.troubleDel || {})[dropBtn.dataset.drop] = Date.now();
     save(); paintList(); return;
   }
 });
@@ -1663,7 +1781,7 @@ $("#emojiOn").addEventListener("change", e => { S.emoji = e.target.checked; save
 $("#newPerDay").addEventListener("change", e => { S.newPerDay = Number(e.target.value); save(); paintSetup(); });
 $("#reset").addEventListener("click", () => {
   if (!confirm("Erase every flag and all progress? This can't be undone.")) return;
-  S.trouble = {}; S.stats = {}; S.srs = {}; S.today = null; save();
+  S.trouble = {}; S.troubleDel = {}; S.stats = {}; S.srs = {}; S.today = null; S.resetAt = Date.now(); save();
   dlg.close(); show("setup"); paintSetup();
 });
 
@@ -2320,6 +2438,129 @@ migrateStats();
 paintAmounts();
 paintSetup();
 show("setup");
+</script>
+<script type="module">
+/* ============================================================
+   CLOUD SYNC — Firebase (Google or email sign-in + Firestore)
+   Progress lives in users/<your uid>; only you can read or write it.
+   ============================================================ */
+const FIREBASE_CONFIG = null; /* FIREBASE_CONFIG_HERE */
+
+const V = "12.19.0";
+const msg = (html, err) => { const el = document.getElementById("syncMsg"); el.innerHTML = html; el.classList.toggle("err", !!err); };
+const dot = (cls, title) => { const d = document.getElementById("syncDot"); d.className = "dot" + (cls ? " " + cls : ""); d.title = title; };
+const show = (inOut) => { document.getElementById("syncIn").hidden = inOut !== "in"; document.getElementById("syncOut").hidden = inOut !== "out"; };
+const el = id => document.getElementById(id);
+
+if (!FIREBASE_CONFIG){
+  msg("Cloud sync isn't set up yet. Progress is saved on this device only.");
+} else if (location.protocol === "file:"){
+  msg("Sign-in only works on the website version (<b>andersoberg8.github.io/chinese</b>). Progress here is saved on this device only.");
+} else {
+  start().catch(e => { msg("Couldn't load cloud sync: " + e.message, true); show("out"); });
+}
+
+async function start(){
+  const [{ initializeApp }, A, F] = await Promise.all([
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`)
+  ]);
+  const app = initializeApp(FIREBASE_CONFIG);
+  const auth = A.getAuth(app);
+  await A.setPersistence(auth, A.indexedDBLocalPersistence).catch(() => {});
+  const db = F.getFirestore(app);
+
+  let ref = null, unsub = null, timer = null, lastSent = 0, ready = false;
+
+  async function push(){
+    if (!ref || !ready) return;
+    const data = cloudCopy();
+    lastSent = data.updatedAt || Date.now();
+    dot("busy", "Saving…");
+    try {
+      await F.setDoc(ref, { json: JSON.stringify(data), updatedAt: lastSent });
+      dot("on", "Synced");
+    } catch(e){ dot("", "Sync error: " + e.message); }
+  }
+  window.cloudPush = () => { clearTimeout(timer); timer = setTimeout(push, 1500); };
+  // send anything pending when the app is closed or switched away from
+  document.addEventListener("visibilitychange", () => { if (document.hidden && timer){ clearTimeout(timer); push(); } });
+
+  function absorb(snap){
+    if (!snap.exists()) return false;
+    const d = snap.data();
+    if (d.updatedAt && d.updatedAt === lastSent) return false;   // our own write coming back
+    const remote = JSON.parse(d.json || "{}");
+    const merged = mergeState(cloudCopy(), remote);
+    applyState(merged);
+    return JSON.stringify(merged) !== JSON.stringify(remote);   // true if we have something the cloud lacks
+  }
+
+  A.onAuthStateChanged(auth, async user => {
+    if (unsub){ unsub(); unsub = null; }
+    ready = false; ref = null;
+    if (!user){
+      show("out"); dot("", "Not syncing");
+      msg("Sign in to keep your progress on every device. Without it, progress is saved on this device only.");
+      return;
+    }
+    show("in");
+    const who = user.email || "your account";
+    msg("Signed in as <b>" + who.replace(/</g,"&lt;") + "</b>. Syncing…");
+    dot("busy", "Syncing…");
+    ref = F.doc(db, "users", user.uid);
+    try {
+      const snap = await F.getDoc(ref);
+      const needPush = snap.exists() ? absorb(snap) : true;
+      ready = true;
+      if (needPush) await push(); else dot("on", "Synced");
+      msg("Signed in as <b>" + who.replace(/</g,"&lt;") + "</b>. Progress syncs automatically.");
+      unsub = F.onSnapshot(ref, s => { if (!s.metadata.hasPendingWrites && absorb(s)) window.cloudPush(); });
+    } catch(e){
+      dot("", "Sync error");
+      msg("Signed in, but couldn't reach the database: " + e.message, true);
+    }
+  });
+
+  const fail = e => {
+    const c = (e && e.code) || "";
+    const nice = {
+      "auth/invalid-credential": "Wrong email or password.",
+      "auth/wrong-password": "Wrong email or password.",
+      "auth/user-not-found": "No account with that email. Tap Create account.",
+      "auth/email-already-in-use": "That email already has an account. Tap Sign in.",
+      "auth/weak-password": "Password needs at least 6 characters.",
+      "auth/invalid-email": "That email doesn't look right.",
+      "auth/operation-not-allowed": "This sign-in method isn't turned on in Firebase yet.",
+      "auth/unauthorized-domain": "This website isn't on Firebase's authorized domains list yet.",
+      "auth/popup-closed-by-user": "Sign-in window was closed.",
+      "auth/network-request-failed": "No internet connection."
+    }[c];
+    msg(nice || ("Sign-in failed: " + ((e && e.message) || c)), true);
+  };
+
+  el("syncGoogle").onclick = async () => {
+    const p = new A.GoogleAuthProvider();
+    try { await A.signInWithPopup(auth, p); }
+    catch(e){
+      if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment"){
+        try { await A.signInWithRedirect(auth, p); } catch(e2){ fail(e2); }
+      } else fail(e);
+    }
+  };
+  A.getRedirectResult(auth).catch(fail);
+
+  el("syncEmailToggle").onclick = () => { el("syncEmailForm").hidden = !el("syncEmailForm").hidden; };
+  el("syncEmailIn").onclick = () => A.signInWithEmailAndPassword(auth, el("syncEmail").value.trim(), el("syncPass").value).catch(fail);
+  el("syncEmailNew").onclick = () => A.createUserWithEmailAndPassword(auth, el("syncEmail").value.trim(), el("syncPass").value).catch(fail);
+  el("syncNow").onclick = async () => {
+    if (!ref) return;
+    dot("busy", "Syncing…");
+    try { const s = await F.getDoc(ref); absorb(s); await push(); } catch(e){ dot("", "Sync error"); msg("Sync failed: " + e.message, true); }
+  };
+  el("syncOutBtn").onclick = async () => { clearTimeout(timer); await push(); await A.signOut(auth); };
+}
 </script>
 </body>
 </html>
