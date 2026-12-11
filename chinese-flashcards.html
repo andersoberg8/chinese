@@ -286,9 +286,9 @@ dialog h3{font-family:var(--han);margin:0 0 18px;font-size:1.2rem;font-weight:60
 .bubble .py{color:var(--go);font-size:.9rem;display:block;margin-top:2px}
 .bubble .en{color:var(--ink-2);font-size:.8rem;display:block;margin-top:2px}
 .g-again{align-self:center;background:var(--card);border:1px solid var(--line);border-radius:30px;padding:8px 18px;font-size:.95rem;margin:0 0 14px;color:var(--ink)}
-.g-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.g-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .g-cards.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.g-card{aspect-ratio:1;background:var(--card);border:2px solid var(--line);border-radius:14px;font-size:3.6rem;display:flex;align-items:center;justify-content:center;transition:transform .15s,opacity .3s,border-color .2s;touch-action:manipulation}
+.g-card{aspect-ratio:3/2;background:var(--card);border:2px solid var(--line);border-radius:14px;font-size:3.6rem;display:flex;align-items:center;justify-content:center;transition:transform .15s,opacity .3s,border-color .2s;touch-action:manipulation}
 .g-card:active{transform:scale(.94)}
 .g-card{flex-direction:column;position:relative}
 .g-card .gl{display:none;font-size:.85rem;max-width:100%;overflow-wrap:anywhere;color:var(--ink);line-height:1.25;margin-top:4px;text-align:center}
@@ -311,8 +311,9 @@ dialog h3{font-family:var(--han);margin:0 0 18px;font-size:1.2rem;font-weight:60
 /* 坏蛋大王 — the space villain holding the blaster */
 .villain{position:absolute;z-index:1;width:132px;height:132px;left:-66px;top:-30px;overflow:visible;animation:vBob 2.2s ease-in-out infinite}
 @keyframes vBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-.g-gun.kick .villain{animation:vRecoil .3s ease-out}
-@keyframes vRecoil{0%{transform:translate(0,0) rotate(0)}35%{transform:translate(-5px,2px) rotate(-4deg)}100%{transform:translate(0,0) rotate(0)}}
+/* the alien and his blaster jump off the ground together when he fires */
+.g-gun.kick .g-gunwrap{animation:vJump .55s cubic-bezier(.3,.9,.4,1)}
+@keyframes vJump{0%{transform:translateY(0) scale(1,1)}12%{transform:translateY(2px) scale(1.06,.92)}45%{transform:translateY(-30px) scale(.97,1.04)}80%{transform:translateY(0) scale(1.05,.94)}100%{transform:translateY(0) scale(1,1)}}
 .villain .lid{transform-origin:50px 46px;transform:scaleY(.25);transition:transform .15s}
 .g-gun.kick .villain .lid{transform:scaleY(.75)}
 .villain .vlabel{font-family:var(--han);font-size:11px;fill:var(--ink-2)}
@@ -2881,12 +2882,12 @@ function gRound(){
   if (!G) return;
   if (G.i >= G.order.length) return gEnd();
   const w = G.order[G.i];
-  const n = G.i < 3 ? 2 : 3;                         // start easy: 2 pictures, then 3
+  const n = 4;                                      // always 4 pictures to choose from
   const others = gShuffle(SONG_WORDS.filter(x => x !== w)).slice(0, n - 1);
   const opts = gShuffle([w, ...others]);
   G.target = w; G.missed = false; G.busy = false;
   const box = $("#gCards");
-  box.className = "g-cards" + (n === 2 ? " two" : "");
+  box.className = "g-cards";
   box.innerHTML = opts.map(o => '<button type="button" class="g-card" data-gw="' + o.zh + '" aria-label="' + esc(gEn(o)) + '">' +
     '<span class="ge">' + o.e + '</span><span class="gl">' + esc(gEn(o)) + '<br><b>tap again ✓</b></span></button>').join("");
   G.sel = null;
