@@ -313,7 +313,18 @@ dialog h3{font-family:var(--han);margin:0 0 18px;font-size:1.2rem;font-weight:60
 @keyframes vBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 /* the alien and his blaster jump off the ground together when he fires */
 .g-gun.kick .g-gunwrap{animation:vJump .55s cubic-bezier(.3,.9,.4,1)}
-@keyframes vJump{0%{transform:translateY(0) scale(1,1)}12%{transform:translateY(2px) scale(1.06,.92)}45%{transform:translateY(-30px) scale(.97,1.04)}80%{transform:translateY(0) scale(1.05,.94)}100%{transform:translateY(0) scale(1,1)}}
+@keyframes vJump{0%{transform:translateY(0) scale(1,1)}10%{transform:translateY(3px) scale(1.08,.9)}45%{transform:translateY(-78px) scale(.96,1.05) rotate(-3deg)}82%{transform:translateY(0) scale(1.07,.92)}100%{transform:translateY(0) scale(1,1)}}
+.g-gun.kick .g-gunwrap{animation-duration:.75s}
+/* game setup: child's name + direction */
+.g-setup{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:4px 0 0}
+.g-setup label{display:block;font-size:.84rem;color:var(--ink-2);margin:0 0 6px}
+.g-setup input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);font-size:18px;margin-bottom:14px}
+.g-dir{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g-dir button{border:2px solid var(--line);background:var(--paper);border-radius:8px;padding:10px 6px;color:var(--ink);font-size:.86rem;line-height:1.35}
+.g-dir button b{display:block;font-size:1rem}
+.g-dir button[aria-pressed="true"]{border-color:var(--go);background:#E6F0E4}
+.bubble .big{font-size:1.6rem;font-weight:600;display:block;line-height:1.25}
+.g-card .gl .glzh{font-family:var(--han);font-size:1.15rem;display:block}
 .villain .lid{transform-origin:50px 46px;transform:scaleY(.25);transition:transform .15s}
 .g-gun.kick .villain .lid{transform:scaleY(.75)}
 .villain .vlabel{font-family:var(--han);font-size:11px;fill:var(--ink-2)}
@@ -637,6 +648,15 @@ h3.sh + p{margin:0 0 12px;color:var(--ink-2);font-size:.88rem}
     <div class="bubble" id="gBubble"></div>
   </div>
   <button type="button" class="g-again" id="gAgain" hidden>🔊 再说一次 · say it again</button>
+  <div class="g-setup" id="gSetup">
+    <label for="gName">Child's name</label>
+    <input id="gName" type="text" autocomplete="off" autocapitalize="words" placeholder="Charlie" maxlength="20">
+    <label>How to play</label>
+    <div class="g-dir" id="gDir">
+      <button type="button" data-dir="zh2en"><b>中文 → English</b>Dino says it in Chinese. Tapping a picture says it in English.</button>
+      <button type="button" data-dir="en2zh"><b>English → 中文</b>Dino says it in English. Tapping a picture says it in Chinese.</button>
+    </div>
+  </div>
   <div class="g-cards" id="gCards"></div>
   <div class="g-gun" id="gGun" hidden>
     <div class="g-gunwrap">
@@ -686,7 +706,7 @@ h3.sh + p{margin:0 0 12px;color:var(--ink-2);font-size:.88rem}
     </div>
   </div>
   <button type="button" class="g-big" id="gStart"><i>开始</i>Start!</button>
-  <p class="g-note">Tap a picture to aim and hear it in English. Tap it again to fire! Turn the sound up. Little Dino uses this device's Chinese voice (pick one in 设置).</p>
+  <p class="g-note">Tap a picture to aim and hear what it is. Tap it again to fire! Turn the sound up. Little Dino uses this device's Chinese voice (pick one in 设置).</p>
 </section>
 
 <!-- ============ SONG LESSON (儿歌) ============ -->
@@ -708,7 +728,7 @@ h3.sh + p{margin:0 0 12px;color:var(--ink-2);font-size:.88rem}
     <circle cx="112" cy="58" r="3.5" fill="#F4A3A0" stroke="none"/>
   </g>
 </svg>
-    <span><b>🦖 Play the word game with 小恐龙</b><small>Little Dino says a word in Chinese, and Charlie finds the picture. No reading needed.</small></span>
+    <span><b>🦖 Play the word game with 小恐龙</b><small>Little Dino says a word, and your child finds the picture. No reading needed.</small></span>
   </button>
   <h1>小星星<span>Twinkle Twinkle Little Star in Mandarin. A nine-day plan, about 5–10 minutes a day. Go at his pace.</span></h1>
 
@@ -1062,7 +1082,7 @@ function save(){
 /* ---------- cloud sync helpers (used by the Firebase module at the bottom) ---------- */
 // voiceURI stays on each device: every phone and computer has different voices.
 const LOCAL_ONLY = ["voiceURI"];
-const SETTING_KEYS = ["rate","autoplay","dir","emoji","newPerDay","front","back","songDone"];
+const SETTING_KEYS = ["rate","autoplay","dir","emoji","newPerDay","front","back","songDone","kidName","gameDir"];
 
 function cloudCopy(){
   const o = JSON.parse(JSON.stringify(S));
@@ -2743,10 +2763,12 @@ $("#songStop").onclick = () => { try { stopClip(); } catch(e){} try { speechSynt
    DINO WORD GAME — 小恐龙 says a word, Charlie taps the picture
    ============================================================ */
 const DINO = {
-  hello:  { zh:"你好，Charlie！我是小恐龙。我们一起找星星的词吧！", py:"Nǐ hǎo, Charlie! Wǒ shì xiǎo kǒnglóng. Wǒmen yìqǐ zhǎo xīngxing de cí ba!", en:"Hi Charlie! I'm Little Dino. Let's find the star-song words together!" },
+  hello:  () => { const n = gKid(); return { zh:"你好，" + n + "！我是小恐龙。我们一起找星星的词吧！", py:"Nǐ hǎo, " + n + "! Wǒ shì xiǎo kǒnglóng. Wǒmen yìqǐ zhǎo xīngxing de cí ba!", en:"Hi " + n + "! I'm Little Dino. Let's find the star-song words together!" }; },
   // Dino just says the word itself, so Charlie hears exactly what to look for
-  // no English here, so a reader can't get the answer from the bubble
-  where:  w => ({ zh:w.zh, py:w.py, en:"" }),
+  // only the prompt language is shown, so a reader can't get the answer from the bubble
+  where:  w => gDir() === "en2zh"
+    ? { zh:"", py:"", en:gEn(w).replace(/^./, c => c.toUpperCase()), lang:"en", big:true }
+    : { zh:w.zh, py:w.py, en:"" },
   yes: [
     { zh:"对了！真棒！", py:"Duì le! Zhēn bàng!", en:"Right! Awesome!" },
     { zh:"太好了！", py:"Tài hǎo le!", en:"Great job!" },
@@ -2757,23 +2779,31 @@ const DINO = {
     { zh:"不是哦，再试试！", py:"Bú shì o, zài shìshi!", en:"Not that one, try again!" },
     { zh:"嗯……再找找！", py:"Ńg… zài zhǎozhao!", en:"Hmm… keep looking!" }
   ],
-  done:   { zh:"你找到了所有的词！你真棒，Charlie！", py:"Nǐ zhǎodào le suǒyǒu de cí! Nǐ zhēn bàng, Charlie!", en:"You found every word! You're amazing, Charlie!" },
+  done:   () => { const n = gKid(); return { zh:"你找到了所有的词！你真棒，" + n + "！", py:"Nǐ zhǎodào le suǒyǒu de cí! Nǐ zhēn bàng, " + n + "!", en:"You found every word! You're amazing, " + n + "!" }; },
   more:   { zh:"再玩一次吗？", py:"Zài wán yí cì ma?", en:"Play again?" }
 };
 
 let G = null;            // current game
+function gKid(){ return (S.kidName || "").trim() || "Charlie"; }
+function gDir(){ return S.gameDir === "en2zh" ? "en2zh" : "zh2en"; }
 
 const G_EN = { "星星":"star", "小":"little", "天":"sky", "亮":"bright", "眼睛":"eyes", "一闪一闪":"twinkle twinkle", "月亮":"moon", "飞机":"airplane" };
 function gEn(w){ return G_EN[w.zh] || w.en.replace(/ \(bonus\)$/, ""); }
 
-/* say an English word with an English voice (for the picture he's touching) */
+function gEnglishVoice(){
+  try {
+    const en = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang));
+    return en.find(v => /en[-_]US/i.test(v.lang) && v.localService) || en.find(v => /en[-_]US/i.test(v.lang)) || en[0] || null;
+  } catch(e){ return null; }
+}
+
+/* say an English word with an English voice (for the picture being touched) */
 function sayEnglish(text){
   if (!("speechSynthesis" in window)) return;
   const synth = window.speechSynthesis;
   try { synth.cancel(); } catch(e){}
   const u = new SpeechSynthesisUtterance(text);
-  const en = synth.getVoices().filter(v => /^en[-_]/i.test(v.lang));
-  const pick = en.find(v => /en[-_]US/i.test(v.lang) && v.localService) || en.find(v => /en[-_]US/i.test(v.lang)) || en[0];
+  const pick = gEnglishVoice();
   if (pick){ u.voice = pick; u.lang = pick.lang; } else u.lang = "en-US";
   u.rate = 0.95; u.pitch = 1.1;
   try { synth.speak(u); synth.resume(); } catch(e){}
@@ -2781,7 +2811,11 @@ function sayEnglish(text){
 let gTalkTimer = null;
 
 function gBubble(line){
-  $("#gBubble").innerHTML = '<span class="zh">' + esc(line.zh) + '</span><span class="py">' + esc(line.py) + '</span>' + (line.en ? '<span class="en">' + esc(line.en) + '</span>' : '');
+  $("#gBubble").innerHTML = line.big
+    ? '<span class="big">' + esc(line.en) + '</span>'
+    : (line.zh ? '<span class="zh">' + esc(line.zh) + '</span>' : '') +
+      (line.py ? '<span class="py">' + esc(line.py) + '</span>' : '') +
+      (line.en ? '<span class="en">' + esc(line.en) + '</span>' : '');
 }
 
 /* Dino speaks one or more lines in Chinese; calls done() when finished */
@@ -2799,17 +2833,20 @@ function dinoSay(lines, done){
     if (done) setTimeout(done, 250);
   };
   // safety net in case the speech engine never reports "end"
-  const est = lines.reduce((t, l) => t + 700 + l.zh.length * 330 / Math.max(.5, S.rate), 0);
+  const est = lines.reduce((t, l) => t + 700 + (l.lang === "en" ? l.en.length * 90 : l.zh.length * 330) / Math.max(.5, S.rate), 0);
   gTalkTimer = setTimeout(finish, est + 1500);
   try { stopClip(); } catch(e){}
   if (!("speechSynthesis" in window)){ gTalkTimer = setTimeout(finish, est); return; }
   const synth = window.speechSynthesis;
   try { synth.cancel(); } catch(e){}
+  const enVoice = gEnglishVoice();
   lines.forEach((l, i) => {
-    const u = new SpeechSynthesisUtterance(shape(l.zh));
+    const isEn = l.lang === "en";
+    const u = new SpeechSynthesisUtterance(isEn ? l.en : shape(l.zh));
     u.rate = Math.max(.6, S.rate * .92);   // a touch slower for little ears
     u.pitch = 1.25;                         // a friendly, higher dino voice
-    if (voice){ u.voice = voice; u.lang = voice.lang; } else u.lang = "zh-CN";
+    if (isEn){ if (enVoice){ u.voice = enVoice; u.lang = enVoice.lang; } else u.lang = "en-US"; u.rate = .95; }
+    else if (voice){ u.voice = voice; u.lang = voice.lang; } else u.lang = "zh-CN";
     if (i === lines.length - 1){ u.onend = finish; u.onerror = finish; }
     synth.speak(u);
   });
@@ -2859,23 +2896,31 @@ function gPaintStars(){
   $("#gStars").innerHTML = G.order.map((_, i) => '<span class="' + (i < G.score ? "" : "off") + '">⭐</span>').join("");
 }
 
+function gPaintSetup(){
+  $("#gName").value = S.kidName || "";
+  document.querySelectorAll("#gDir [data-dir]").forEach(b => b.setAttribute("aria-pressed", b.dataset.dir === gDir()));
+}
+
 function openGame(){
   G = null;
   show("game");
+  $("#gSetup").hidden = false;
+  gPaintSetup();
   $("#gCards").innerHTML = "";
   $("#gAgain").hidden = true;
   $("#gStart").hidden = false;
   $("#gStart").innerHTML = "<i>开始</i>Start!";
   $("#gGun").hidden = true;
   gPaintStars();
-  gBubble(DINO.hello);
+  gBubble(DINO.hello());
 }
 
 function gameStart(){
   $("#gStart").hidden = true;
+  $("#gSetup").hidden = true;
   G = { order: gShuffle(SONG_WORDS), i: 0, score: 0, busy: true };
   gPaintStars();
-  dinoSay(DINO.hello, gRound);
+  dinoSay(DINO.hello(), gRound);
 }
 
 function gRound(){
@@ -2889,7 +2934,9 @@ function gRound(){
   const box = $("#gCards");
   box.className = "g-cards";
   box.innerHTML = opts.map(o => '<button type="button" class="g-card" data-gw="' + o.zh + '" aria-label="' + esc(gEn(o)) + '">' +
-    '<span class="ge">' + o.e + '</span><span class="gl">' + esc(gEn(o)) + '<br><b>tap again ✓</b></span></button>').join("");
+    '<span class="ge">' + o.e + '</span><span class="gl">' +
+      (gDir() === "en2zh" ? '<span class="glzh">' + o.zh + '</span>' + esc(o.py) : esc(gEn(o))) +
+      '<br><b>tap again ✓</b></span></button>').join("");
   G.sel = null;
   $("#gGun").hidden = false; gunAim(null);
   $("#gAgain").hidden = false;
@@ -2905,7 +2952,9 @@ function gPick(btn){
     G.sel = btn;
     gunAim(btn);
     clearTimeout(gTalkTimer); $("#dino").classList.remove("talk");
-    sayEnglish(gEn(SONG_WORDS.find(x => x.zh === btn.dataset.gw)));
+    const ow = SONG_WORDS.find(x => x.zh === btn.dataset.gw);
+    if (gDir() === "en2zh"){ try { speechSynthesis.cancel(); } catch(e){} speakNow(ow.zh, true, false); }
+    else sayEnglish(gEn(ow));
     return;
   }
   G.sel = null;
@@ -2924,7 +2973,7 @@ function gScore(btn, x, y){
     gPaintStars();
     const praise = DINO.yes[Math.floor(Math.random() * DINO.yes.length)];
     // praise, then repeat the word so he hears it once more
-    dinoSay([praise, { zh: w.zh, py: w.py, en: w.en }], () => { G.i++; gRound(); });
+    dinoSay([praise, { zh: w.zh, py: w.py, en: gEn(w) }], () => { G.i++; gRound(); });
     gBubble(praise);
   } else {
     G.missed = true;
@@ -3016,11 +3065,14 @@ function gEnd(){
   $("#gGun").hidden = true;
   $("#gAgain").hidden = true;
   dinoMove("jump"); chime(true);
-  dinoSay([DINO.done, DINO.more], () => {
+  const fin = DINO.done();
+  dinoSay([fin, DINO.more], () => {
     $("#gStart").hidden = false;
+    $("#gSetup").hidden = false;
+    gPaintSetup();
     $("#gStart").innerHTML = "<i>再玩</i>Play again!";
   });
-  gBubble(DINO.done);
+  gBubble(fin);
   setTimeout(() => { const s = $("#gStars"); if (s) burst(s); }, 300);
   G = null;
 }
@@ -3032,6 +3084,14 @@ window.gameStop = () => {
 };
 
 $("#gameOpen").onclick = openGame;
+$("#gName").addEventListener("input", () => {
+  S.kidName = $("#gName").value.trim(); save();
+  if (!G) gBubble(DINO.hello());
+});
+$("#gDir").addEventListener("click", e => {
+  const b = e.target.closest("[data-dir]"); if (!b) return;
+  S.gameDir = b.dataset.dir; save(); gPaintSetup();
+});
 $("#gameBack").onclick = () => { window.gameStop(); openSong(); };
 $("#gStart").onclick = gameStart;
 $("#gAgain").onclick = () => { if (G && G.target && !G.busy) dinoSay(DINO.where(G.target)); };
