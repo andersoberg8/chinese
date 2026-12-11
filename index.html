@@ -290,6 +290,13 @@ dialog h3{font-family:var(--han);margin:0 0 18px;font-size:1.2rem;font-weight:60
 .g-cards.two{grid-template-columns:repeat(2,1fr)}
 .g-card{aspect-ratio:1;background:var(--card);border:2px solid var(--line);border-radius:14px;font-size:3.6rem;display:flex;align-items:center;justify-content:center;transition:transform .15s,opacity .3s,border-color .2s;touch-action:manipulation}
 .g-card:active{transform:scale(.94)}
+.g-card{flex-direction:column;position:relative}
+.g-card .gl{display:none;font-size:.85rem;color:var(--ink);line-height:1.25;margin-top:4px;text-align:center}
+.g-card .gl b{font-weight:500;color:var(--go);font-size:.75rem}
+.g-card.sel{border-color:#C9A13B;border-width:4px;background:#FFF6DC;transform:scale(1.04)}
+.g-card.sel .ge{font-size:2.8rem}
+.g-card.sel .gl{display:block}
+.g-card.right .gl,.g-card.wrong .gl{display:none}
 .g-card.right{border-color:var(--go);background:#E6F0E4;transform:scale(1.08)}
 .g-card.wrong{animation:gWrong .4s;opacity:.3}
 @keyframes gWrong{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
@@ -603,7 +610,7 @@ h3.sh + p{margin:0 0 12px;color:var(--ink-2);font-size:.88rem}
   <button type="button" class="g-again" id="gAgain" hidden>🔊 再说一次 · say it again</button>
   <div class="g-cards" id="gCards"></div>
   <button type="button" class="g-big" id="gStart"><i>开始</i>Start!</button>
-  <p class="g-note">Turn the sound up. Little Dino uses this device's Chinese voice (pick one in 设置).</p>
+  <p class="g-note">Tap a picture to hear it in English. Tap it again to pick it. Turn the sound up. Little Dino uses this device's Chinese voice (pick one in 设置).</p>
 </section>
 
 <!-- ============ SONG LESSON (儿歌) ============ -->
@@ -2661,10 +2668,8 @@ $("#songStop").onclick = () => { try { stopClip(); } catch(e){} try { speechSynt
    ============================================================ */
 const DINO = {
   hello:  { zh:"你好，Charlie！我是小恐龙。我们一起找星星的词吧！", py:"Nǐ hǎo, Charlie! Wǒ shì xiǎo kǒnglóng. Wǒmen yìqǐ zhǎo xīngxing de cí ba!", en:"Hi Charlie! I'm Little Dino. Let's find the star-song words together!" },
-  where:  w => ({ zh:w.zh + "在哪里？", py:w.py + " zài nǎlǐ?", en:({
-    "星星":"Where's the star?", "小":"Where's \"little\"?", "天":"Where's the sky?", "亮":"Where's \"bright\"?",
-    "眼睛":"Where are the eyes?", "一闪一闪":"Where's \"twinkle, twinkle\"?", "月亮":"Where's the moon?", "飞机":"Where's the airplane?"
-  })[w.zh] || ("Where's the " + w.en + "?") }),
+  // Dino just says the word itself, so Charlie hears exactly what to look for
+  where:  w => ({ zh:w.zh, py:w.py, en:gEn(w).replace(/^./, c => c.toUpperCase()) }),
   yes: [
     { zh:"对了！真棒！", py:"Duì le! Zhēn bàng!", en:"Right! Awesome!" },
     { zh:"太好了！", py:"Tài hǎo le!", en:"Great job!" },
@@ -2680,6 +2685,22 @@ const DINO = {
 };
 
 let G = null;            // current game
+
+const G_EN = { "星星":"star", "小":"little", "天":"sky", "亮":"bright", "眼睛":"eyes", "一闪一闪":"twinkle twinkle", "月亮":"moon", "飞机":"airplane" };
+function gEn(w){ return G_EN[w.zh] || w.en.replace(/ \(bonus\)$/, ""); }
+
+/* say an English word with an English voice (for the picture he's touching) */
+function sayEnglish(text){
+  if (!("speechSynthesis" in window)) return;
+  const synth = window.speechSynthesis;
+  try { synth.cancel(); } catch(e){}
+  const u = new SpeechSynthesisUtterance(text);
+  const en = synth.getVoices().filter(v => /^en[-_]/i.test(v.lang));
+  const pick = en.find(v => /en[-_]US/i.test(v.lang) && v.localService) || en.find(v => /en[-_]US/i.test(v.lang)) || en[0];
+  if (pick){ u.voice = pick; u.lang = pick.lang; } else u.lang = "en-US";
+  u.rate = 0.95; u.pitch = 1.1;
+  try { synth.speak(u); synth.resume(); } catch(e){}
+}
 let gTalkTimer = null;
 
 function gBubble(line){
@@ -2789,13 +2810,26 @@ function gRound(){
   G.target = w; G.missed = false; G.busy = false;
   const box = $("#gCards");
   box.className = "g-cards" + (n === 2 ? " two" : "");
-  box.innerHTML = opts.map(o => '<button type="button" class="g-card" data-gw="' + o.zh + '" aria-label="' + esc(o.en) + '">' + o.e + '</button>').join("");
+  box.innerHTML = opts.map(o => '<button type="button" class="g-card" data-gw="' + o.zh + '" aria-label="' + esc(gEn(o)) + '">' +
+    '<span class="ge">' + o.e + '</span><span class="gl">' + esc(gEn(o)) + '<br><b>tap again ✓</b></span></button>').join("");
+  G.sel = null;
   $("#gAgain").hidden = false;
   dinoSay(DINO.where(w));
 }
 
 function gPick(btn){
   if (!G || G.busy || btn.classList.contains("wrong")) return;
+  // first tap: highlight it and say what it is in English; second tap: that's his answer
+  if (G.sel !== btn){
+    document.querySelectorAll(".g-card.sel").forEach(x => x.classList.remove("sel"));
+    btn.classList.add("sel");
+    G.sel = btn;
+    clearTimeout(gTalkTimer); $("#dino").classList.remove("talk");
+    sayEnglish(gEn(SONG_WORDS.find(x => x.zh === btn.dataset.gw)));
+    return;
+  }
+  G.sel = null;
+  btn.classList.remove("sel");
   const w = G.target;
   if (btn.dataset.gw === w.zh){
     G.busy = true;
