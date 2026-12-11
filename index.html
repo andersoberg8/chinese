@@ -304,9 +304,18 @@ dialog h3{font-family:var(--han);margin:0 0 18px;font-size:1.2rem;font-weight:60
 .g-card.hit{animation:gHit .25s ease-out}
 @keyframes gHit{0%{transform:scale(1)}40%{transform:scale(.88) rotate(-4deg)}100%{transform:scale(1)}}
 /* toy blaster */
-.g-gun{display:flex;justify-content:center;height:96px;margin-top:10px;pointer-events:none}
-.g-gun svg{width:86px;height:96px;transform-origin:50% 82%;transition:transform .18s ease-out;overflow:visible}
-.g-gun.kick svg{animation:gKick .22s ease-out}
+.g-gun{display:flex;justify-content:center;height:118px;margin-top:40px;pointer-events:none}
+.g-gunwrap{position:relative;width:86px;height:96px;margin-left:70px}
+#gBlaster{position:relative;z-index:2;width:86px;height:96px;transform-origin:50% 82%;transition:transform .18s ease-out;overflow:visible}
+.g-gun.kick #gBlaster{animation:gKick .22s ease-out}
+/* 坏蛋大王 — the space villain holding the blaster */
+.villain{position:absolute;z-index:1;width:132px;height:132px;left:-66px;top:-30px;overflow:visible;animation:vBob 2.2s ease-in-out infinite}
+@keyframes vBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.g-gun.kick .villain{animation:vRecoil .3s ease-out}
+@keyframes vRecoil{0%{transform:translate(0,0) rotate(0)}35%{transform:translate(-5px,2px) rotate(-4deg)}100%{transform:translate(0,0) rotate(0)}}
+.villain .lid{transform-origin:50px 46px;transform:scaleY(.25);transition:transform .15s}
+.g-gun.kick .villain .lid{transform:scaleY(.75)}
+.villain .vlabel{font-family:var(--han);font-size:11px;fill:var(--ink-2)}
 @keyframes gKick{0%{translate:0 0}35%{translate:0 10px}100%{translate:0 0}}
 .g-gun .flash{opacity:0;transform-origin:43px 4px}
 .g-gun.kick .flash{animation:gFlash .18s ease-out}
@@ -629,7 +638,40 @@ h3.sh + p{margin:0 0 12px;color:var(--ink-2);font-size:.88rem}
   <button type="button" class="g-again" id="gAgain" hidden>🔊 再说一次 · say it again</button>
   <div class="g-cards" id="gCards"></div>
   <div class="g-gun" id="gGun" hidden>
-    <svg viewBox="0 0 86 96" aria-hidden="true">
+    <div class="g-gunwrap">
+      <svg class="villain" viewBox="0 0 132 132" aria-hidden="true">
+        <g stroke="#1E2A33" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+          <!-- cape -->
+          <path d="M28 62 Q16 100 14 122 l10-7 8 8 9-8 9 8 9-8 9 8 8-8 Q72 98 70 62 Z" fill="#3A2B52"/>
+          <!-- body / suit -->
+          <path d="M32 64 Q50 56 68 64 L72 108 Q50 116 28 108 Z" fill="#7B4FB8"/>
+          <path d="M30 92 h42" stroke-width="5" stroke="#1E2A33"/>
+          <path d="M47 87 l6 0 -4 5 5 0 -8 8 2-6 -4 0z" fill="#F2B84B" stroke-width="1.5"/>
+          <!-- legs -->
+          <path d="M36 108 v14 h12 v-10 M56 110 v12 h12 v-14" fill="#5A3A8A"/>
+          <!-- arms reaching to the blaster grip (hand at 112,109) -->
+          <path d="M64 70 Q92 72 106 104" fill="none" stroke="#1E2A33" stroke-width="11"/>
+          <path d="M64 70 Q92 72 106 104" fill="none" stroke="#7B4FB8" stroke-width="7"/>
+          <path d="M58 76 Q86 96 104 112" fill="none" stroke="#1E2A33" stroke-width="11"/>
+          <path d="M58 76 Q86 96 104 112" fill="none" stroke="#7B4FB8" stroke-width="7"/>
+          <!-- head: green alien in a bubble helmet -->
+          <circle cx="50" cy="40" r="26" fill="#CDEAF5" fill-opacity=".55"/>
+          <path d="M34 22 l-6-14 12 9 M66 22 l6-14 -12 9" fill="#E8553E"/>
+          <ellipse cx="50" cy="44" rx="18" ry="17" fill="#8FD14F"/>
+          <!-- one big angry eye -->
+          <circle cx="50" cy="42" r="8" fill="#FFE27A"/>
+          <circle cx="51" cy="43" r="3.5" fill="#1E2A33" stroke="none"/>
+          <path class="lid" d="M41 38 Q50 30 59 38 L59 34 L41 34 Z" fill="#8FD14F" stroke="none"/>
+          <path d="M38 31 L60 37" stroke-width="3.5"/>
+          <!-- grumpy grin with one tooth -->
+          <path d="M41 53 Q50 49 59 54" fill="none"/>
+          <path d="M47 51.5 l2 4 2-4.4" fill="#fff" stroke-width="1.5"/>
+          <!-- helmet antenna -->
+          <path d="M50 14 v-9" fill="none"/><circle cx="50" cy="4" r="3.5" fill="#E8553E"/>
+          <path d="M33 30 Q38 20 48 18" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2.5"/>
+        </g>
+      </svg>
+    <svg id="gBlaster" viewBox="0 0 86 96" aria-hidden="true">
       <g class="flash"><circle cx="43" cy="4" r="11" fill="#FFE27A"/><circle cx="43" cy="4" r="6" fill="#fff"/></g>
       <g stroke="#1E2A33" stroke-width="2.5" stroke-linejoin="round">
         <rect x="35" y="8" width="16" height="16" rx="3" fill="#F2B84B"/>
@@ -640,6 +682,7 @@ h3.sh + p{margin:0 0 12px;color:var(--ink-2);font-size:.88rem}
         <path d="M17 40 h-6 M17 48 h-8 M69 40 h6 M69 48 h8" stroke="#F2B84B"/>
       </g>
     </svg>
+    </div>
   </div>
   <button type="button" class="g-big" id="gStart"><i>开始</i>Start!</button>
   <p class="g-note">Tap a picture to aim and hear it in English. Tap it again to fire! Turn the sound up. Little Dino uses this device's Chinese voice (pick one in 设置).</p>
@@ -2899,11 +2942,11 @@ function gScore(btn, x, y){
 
 /* ---------- toy blaster ---------- */
 function gunTip(){
-  const g = $("#gGun svg").getBoundingClientRect();
+  const g = $("#gBlaster").getBoundingClientRect();
   return { x: g.left + g.width / 2, y: g.top + g.height * 0.82 };   // pivot point
 }
 function gunAim(card){
-  const svg = $("#gGun svg");
+  const svg = $("#gBlaster");
   if (!card){ svg.style.transform = ""; return; }
   const p = gunTip(), r = card.getBoundingClientRect();
   const ang = Math.atan2((r.left + r.width / 2) - p.x, p.y - (r.top + r.height / 2)) * 180 / Math.PI;
@@ -2937,9 +2980,9 @@ function gunFire(card, done){
   const gun = $("#gGun");
   gun.classList.remove("kick"); void gun.offsetWidth; gun.classList.add("kick");
   pew();
-  const svg = $("#gGun svg").getBoundingClientRect();
+  const svg = $("#gBlaster").getBoundingClientRect();
   const p = gunTip();
-  const ang = (parseFloat(($("#gGun svg").style.transform.match(/-?[\d.]+/) || [0])[0]) || 0) * Math.PI / 180;
+  const ang = (parseFloat(($("#gBlaster").style.transform.match(/-?[\d.]+/) || [0])[0]) || 0) * Math.PI / 180;
   const len = svg.height * 0.78;                                // pivot → muzzle
   const sx = p.x + Math.sin(ang) * len, sy = p.y - Math.cos(ang) * len;
   const r = card.getBoundingClientRect(), tx = r.left + r.width / 2, ty = r.top + r.height / 2;
