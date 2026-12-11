@@ -2669,7 +2669,8 @@ $("#songStop").onclick = () => { try { stopClip(); } catch(e){} try { speechSynt
 const DINO = {
   hello:  { zh:"你好，Charlie！我是小恐龙。我们一起找星星的词吧！", py:"Nǐ hǎo, Charlie! Wǒ shì xiǎo kǒnglóng. Wǒmen yìqǐ zhǎo xīngxing de cí ba!", en:"Hi Charlie! I'm Little Dino. Let's find the star-song words together!" },
   // Dino just says the word itself, so Charlie hears exactly what to look for
-  where:  w => ({ zh:w.zh, py:w.py, en:gEn(w).replace(/^./, c => c.toUpperCase()) }),
+  // no English here, so a reader can't get the answer from the bubble
+  where:  w => ({ zh:w.zh, py:w.py, en:"" }),
   yes: [
     { zh:"对了！真棒！", py:"Duì le! Zhēn bàng!", en:"Right! Awesome!" },
     { zh:"太好了！", py:"Tài hǎo le!", en:"Great job!" },
@@ -2704,7 +2705,7 @@ function sayEnglish(text){
 let gTalkTimer = null;
 
 function gBubble(line){
-  $("#gBubble").innerHTML = '<span class="zh">' + esc(line.zh) + '</span><span class="py">' + esc(line.py) + '</span><span class="en">' + esc(line.en) + '</span>';
+  $("#gBubble").innerHTML = '<span class="zh">' + esc(line.zh) + '</span><span class="py">' + esc(line.py) + '</span>' + (line.en ? '<span class="en">' + esc(line.en) + '</span>' : '');
 }
 
 /* Dino speaks one or more lines in Chinese; calls done() when finished */
