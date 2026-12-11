@@ -306,7 +306,7 @@ dialog h3{font-family:var(--han);margin:0 0 18px;font-size:1.2rem;font-weight:60
 /* toy blaster */
 .g-gun{display:flex;justify-content:center;height:118px;margin-top:40px;pointer-events:none}
 .g-gunwrap{position:relative;width:86px;height:96px;margin-left:70px}
-#gBlaster{position:relative;z-index:2;width:86px;height:96px;transform-origin:50% 82%;transition:transform .18s ease-out;overflow:visible}
+#gBlaster{position:relative;z-index:2;width:86px;height:96px;transform-origin:50% 82%;transition:transform .3s cubic-bezier(.3,1.5,.5,1);overflow:visible}
 .g-gun.kick #gBlaster{animation:gKick .22s ease-out}
 /* 坏蛋大王 — the space villain holding the blaster */
 .villain{position:absolute;z-index:1;width:132px;height:132px;left:-66px;top:-30px;overflow:visible;animation:vBob 2.2s ease-in-out infinite}
@@ -3001,7 +3001,7 @@ function openGame(){
 function gameStart(){
   $("#gStart").hidden = true;
   $("#gSetup").hidden = true;
-  G = { order: gShuffle(SONG_WORDS), i: 0, score: 0, busy: true };
+  G = { order: gShuffle(SONG_WORDS), i: 0, score: 0, busy: true, power: 0 };
   gPaintStars();
   dinoSay(DINO.hello(), gRound);
 }
@@ -3051,6 +3051,8 @@ function gScore(btn, x, y){
   const w = G.target;
   if (btn.dataset.gw === w.zh){
     G.score++;                                     // every found word earns a star
+    G.power = (G.power || 0) + 1;                  // blaster powers up
+    setTimeout(() => gunAim(null), 250);
     btn.classList.add("right");
     chime(true); burst(btn); dinoMove("jump");
     gPaintStars();
@@ -3060,6 +3062,8 @@ function gScore(btn, x, y){
     gBubble(praise);
   } else {
     G.missed = true;
+    G.power = 0;                                   // back to the little blaster
+    setTimeout(() => gunAim(null), 250);
     G.busy = false;
     btn.classList.add("wrong");
     boing(); dinoMove("no");
@@ -3074,16 +3078,20 @@ function gScore(btn, x, y){
 }
 
 /* ---------- toy blaster ---------- */
+/* power: grows by one with every right answer, back to 0 on a wrong one */
+function gPower(){ return G ? (G.power || 0) : 0; }
+function gunScale(){ return 0.55 + 0.135 * Math.min(7, gPower()); }   // 0.55 → ~1.5
 function gunTip(){
-  const g = $("#gBlaster").getBoundingClientRect();
-  return { x: g.left + g.width / 2, y: g.top + g.height * 0.82 };   // pivot point
+  const w = document.querySelector(".g-gunwrap").getBoundingClientRect();
+  return { x: w.left + 43, y: w.top + 96 * 0.82 };   // grip / pivot point
 }
 function gunAim(card){
   const svg = $("#gBlaster");
-  if (!card){ svg.style.transform = ""; return; }
+  const k = gunScale();
+  if (!card){ svg.style.transform = "rotate(0deg) scale(" + k + ")"; return; }
   const p = gunTip(), r = card.getBoundingClientRect();
   const ang = Math.atan2((r.left + r.width / 2) - p.x, p.y - (r.top + r.height / 2)) * 180 / Math.PI;
-  svg.style.transform = "rotate(" + Math.max(-70, Math.min(70, ang)) + "deg)";
+  svg.style.transform = "rotate(" + Math.max(-70, Math.min(70, ang)) + "deg) scale(" + k + ")";
 }
 function pew(){
   try {
@@ -3116,15 +3124,18 @@ function gunFire(card, done){
   const svg = $("#gBlaster").getBoundingClientRect();
   const p = gunTip();
   const ang = (parseFloat(($("#gBlaster").style.transform.match(/-?[\d.]+/) || [0])[0]) || 0) * Math.PI / 180;
-  const len = svg.height * 0.78;                                // pivot → muzzle
+  const len = 96 * 0.78 * gunScale();                           // pivot → muzzle
   const sx = p.x + Math.sin(ang) * len, sy = p.y - Math.cos(ang) * len;
   const r = card.getBoundingClientRect(), tx = r.left + r.width / 2, ty = r.top + r.height / 2;
   const shot = document.createElement("div");
   shot.className = "g-shot"; shot.textContent = "⭐";
+  const sz = Math.round(16 + 7 * Math.min(7, gPower()));         // bigger gun, bigger star
+  Object.assign(shot.style, { width: sz + "px", height: sz + "px", margin: (-sz / 2) + "px 0 0 " + (-sz / 2) + "px", fontSize: Math.round(sz * .85) + "px", lineHeight: sz + "px" });
   shot.style.left = sx + "px"; shot.style.top = sy + "px";
   document.body.appendChild(shot);
   const trail = document.createElement("div");
   trail.className = "g-trail";
+  trail.style.height = Math.round(4 + 1.6 * Math.min(7, gPower())) + "px";
   trail.style.left = sx + "px"; trail.style.top = sy + "px";
   trail.style.width = Math.hypot(tx - sx, ty - sy) + "px";
   trail.style.transform = "rotate(" + Math.atan2(ty - sy, tx - sx) + "rad)";
