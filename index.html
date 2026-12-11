@@ -253,7 +253,50 @@ dialog h3{font-family:var(--han);margin:0 0 18px;font-size:1.2rem;font-weight:60
 .tabs button[aria-selected="true"] i{color:var(--seal)}
 .card{padding-bottom:48px}
 
-/* ---------- pronunciation ---------- */
+/* three tabs must fit a phone */
+.tabs{overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{white-space:nowrap;flex:0 0 auto}
+@media (max-width:480px){ .tabs button{padding:10px 9px 9px;font-size:.86rem;gap:5px} }
+
+/* ---------- song lesson (儿歌) ---------- */
+#song .who{display:inline-block;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--seal);border:1px solid var(--seal);border-radius:2px;padding:1px 7px;margin-bottom:10px}
+.lyrics{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:6px 4px;margin:0 0 12px}
+.lyric{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px dashed var(--line);padding:11px 10px;color:var(--ink)}
+.lyric:last-child{border-bottom:0}
+.lyric .zh{font-family:var(--han);font-size:1.45rem;letter-spacing:.06em;line-height:1.3}
+.lyric .py{grid-column:1;color:var(--go);font-size:.92rem}
+.lyric .en{grid-column:1;color:var(--ink-2);font-size:.84rem}
+.lyric .mv{grid-column:2;grid-row:1 / span 3;font-size:1.6rem;text-align:center;line-height:1}
+.lyric .mv small{display:block;font-size:.66rem;color:var(--ink-2);max-width:74px;line-height:1.25;margin-top:4px}
+.songbtns{display:flex;gap:8px;margin:0 0 26px}
+.songbtns button{flex:1;padding:11px;border-radius:3px;font-size:.9rem;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.songbtns .go{background:var(--go);border-color:var(--go);color:#fff;font-weight:500}
+#song h2{font-size:1.05rem;margin:26px 0 4px;font-weight:600}
+#song h2 i{font-family:var(--han);font-style:normal;color:var(--seal);margin-right:6px}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:12px 0 0}
+.word{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:10px 6px;text-align:center;color:var(--ink)}
+.word .e{font-size:1.5rem;display:block;line-height:1.1}
+.word .zh{font-family:var(--han);font-size:1.3rem;display:block;margin-top:4px}
+.word .py{color:var(--go);font-size:.82rem;display:block}
+.word .en{color:var(--ink-2);font-size:.75rem;display:block}
+.word.bonus{border-style:dashed}
+.prog{display:flex;align-items:center;gap:10px;margin:10px 0 12px;font-size:.84rem;color:var(--ink-2)}
+.prog .bar{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--go);width:0;transition:width .3s}
+.day{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--line);border-radius:3px;padding:12px 14px;margin:0 0 10px}
+.day.done{border-left-color:var(--go);opacity:.8}
+.day .hd{display:flex;align-items:center;gap:10px}
+.day .n{font-family:var(--han);color:var(--seal);font-size:1.05rem;min-width:2.6em}
+.day .t{flex:1;font-weight:600;font-size:.95rem}
+.day .t small{display:block;font-weight:400;color:var(--ink-2);font-size:.8rem;margin-top:1px}
+.day .ck{flex:0 0 auto;border:1px solid var(--line);background:none;border-radius:3px;padding:6px 10px;font-size:.8rem;color:var(--ink-2)}
+.day.done .ck{background:var(--go);border-color:var(--go);color:#fff}
+.day ul{margin:10px 0 0;padding-left:1.1em;font-size:.88rem;line-height:1.5}
+.day li{margin:3px 0}
+.day .zhs{font-family:var(--han);font-size:1.05em;color:var(--ink);background:none;border:0;padding:0;border-bottom:1px dotted var(--go);cursor:pointer}
+.tips{font-size:.88rem;line-height:1.55;padding-left:1.1em;margin:10px 0 0}
+.tips li{margin:5px 0}
 .subnav{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:18px 0 22px;scrollbar-width:none}
 .subnav::-webkit-scrollbar{display:none}
 .subnav button{
@@ -361,6 +404,7 @@ h3.sh + p{margin:0 0 12px;color:var(--ink-2);font-size:.88rem}
 <nav class="tabs" id="tabs" role="tablist">
   <button type="button" role="tab" data-tab="cards" aria-selected="true"><i>练习</i> Flashcards</button>
   <button type="button" role="tab" data-tab="sounds" aria-selected="false"><i>发音</i> Pronunciation</button>
+  <button type="button" role="tab" data-tab="song" aria-selected="false"><i>儿歌</i> Song</button>
 </nav>
 
 <!-- ============ SETUP ============ -->
@@ -489,6 +533,36 @@ h3.sh + p{margin:0 0 12px;color:var(--ink-2);font-size:.88rem}
   <div class="pane" id="pane-finals" hidden></div>
   <div class="pane" id="pane-rules" hidden></div>
   <div class="pane" id="pane-table" hidden></div>
+</section>
+
+<!-- ============ SONG LESSON (儿歌) ============ -->
+<section id="song" hidden>
+  <span class="who">For Charlie · age 4</span>
+  <h1>小星星<span>Twinkle Twinkle Little Star in Mandarin. A nine-day plan, about 5–10 minutes a day. Go at his pace.</span></h1>
+
+  <div class="lyrics" id="songLyrics"></div>
+  <div class="songbtns">
+    <button class="go" type="button" id="songPlay">▶ Hear the whole song</button>
+    <button type="button" id="songStop">■ Stop</button>
+  </div>
+  <p class="lede">Tap any line to hear it. The phone's voice reads the words instead of singing them, so use it for the sounds and sing the tune yourself. It's the same tune as the English song.</p>
+
+  <h2><i>生词</i>Words to know</h2>
+  <p class="lede">Tap a word to hear it. Teach one or two a day with the motion next to it.</p>
+  <div class="words" id="songWords"></div>
+
+  <h2><i>计划</i>Lesson plan</h2>
+  <div class="prog"><span id="songProgTxt">0 of 0 done</span><span class="bar"><i id="songProgBar"></i></span></div>
+  <div id="songDays"></div>
+
+  <h2><i>提示</i>Tips for you</h2>
+  <ul class="tips">
+    <li><b>Copy, don't correct.</b> If he says a word wrong, sing it back the right way with a smile. At four, getting the gist is a win.</li>
+    <li><b>The tune comes first.</b> Tones mostly disappear when singing, so don't worry about them here. The flashcards can handle tones later.</li>
+    <li><b>Stop while it's fun.</b> Five happy minutes beat fifteen restless ones. Bedtime, bath time and car rides all work well.</li>
+    <li><b>Let him lead.</b> Once he knows a line, let him be the teacher and sing it to you, Mom or Cam.</li>
+    <li><b>Repeat old days freely.</b> Kids love repetition. Go back to an earlier day whenever he wants.</li>
+  </ul>
 </section>
 
 </div>
@@ -816,7 +890,7 @@ function save(){
 /* ---------- cloud sync helpers (used by the Firebase module at the bottom) ---------- */
 // voiceURI stays on each device: every phone and computer has different voices.
 const LOCAL_ONLY = ["voiceURI"];
-const SETTING_KEYS = ["rate","autoplay","dir","emoji","newPerDay","front","back"];
+const SETTING_KEYS = ["rate","autoplay","dir","emoji","newPerDay","front","back","songDone"];
 
 function cloudCopy(){
   const o = JSON.parse(JSON.stringify(S));
@@ -888,6 +962,7 @@ function applyState(M){
     $("#newPerDay").value = String(S.newPerDay || 20);
     $("#troubleCount").textContent = troubleList().length;
     if (!$("#setup").hidden) paintSetup();
+    if (!$("#song").hidden) paintSongDays();
   } catch(e){}
 }
 
@@ -1188,10 +1263,11 @@ let ses = null, tick = null, shown = false;
 
 let lastCardView = "setup";
 function show(id){
-  ["setup","study","done","list","sounds"].forEach(s => { $("#"+s).hidden = (s !== id); });
-  if (id !== "sounds") lastCardView = id;
+  ["setup","study","done","list","sounds","song"].forEach(s => { $("#"+s).hidden = (s !== id); });
+  if (id !== "sounds" && id !== "song") lastCardView = id;
+  const tab = (id === "sounds" || id === "song") ? id : "cards";
   document.querySelectorAll("#tabs button").forEach(b =>
-    b.setAttribute("aria-selected", (b.dataset.tab === "sounds") === (id === "sounds")));
+    b.setAttribute("aria-selected", b.dataset.tab === tab));
   window.scrollTo(0, 0);
 }
 
@@ -2370,8 +2446,125 @@ $("#tabs").addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b) return;
   if (b.dataset.tab === "sounds") openSounds();
+  else if (b.dataset.tab === "song") openSong();
   else { show(lastCardView); if (lastCardView === "setup") paintSetup(); }
 });
+
+/* ============================================================
+   SONG LESSON — 小星星 (Twinkle Twinkle Little Star) for Charlie
+   ============================================================ */
+const SONG = [
+  { zh:"一闪一闪亮晶晶", py:"yì shǎn yì shǎn liàng jīng jīng", en:"Twinkle, twinkle, shining bright", mv:"✨", how:"open and close your fingers" },
+  { zh:"满天都是小星星", py:"mǎn tiān dōu shì xiǎo xīng xīng", en:"The whole sky is full of little stars", mv:"🌌", how:"sweep your arms across the sky" },
+  { zh:"挂在天上放光明", py:"guà zài tiān shàng fàng guāng míng", en:"Hanging up in the sky, giving off light", mv:"☝️", how:"reach up high, then burst your hands open" },
+  { zh:"好像许多小眼睛", py:"hǎo xiàng xǔ duō xiǎo yǎn jing", en:"Like lots of little eyes", mv:"👀", how:"make circles around your eyes" },
+  { zh:"一闪一闪亮晶晶", py:"yì shǎn yì shǎn liàng jīng jīng", en:"Twinkle, twinkle, shining bright", mv:"✨", how:"twinkle fingers again" },
+  { zh:"满天都是小星星", py:"mǎn tiān dōu shì xiǎo xīng xīng", en:"The whole sky is full of little stars", mv:"🌌", how:"big sweep across the sky" }
+];
+
+const SONG_WORDS = [
+  { zh:"星星", py:"xīngxing", en:"star", e:"⭐" },
+  { zh:"小",   py:"xiǎo",     en:"little", e:"🤏" },
+  { zh:"天",   py:"tiān",     en:"sky", e:"☁️" },
+  { zh:"亮",   py:"liàng",    en:"bright", e:"💡" },
+  { zh:"眼睛", py:"yǎnjing",  en:"eyes", e:"👀" },
+  { zh:"一闪一闪", py:"yì shǎn yì shǎn", en:"twinkle, twinkle", e:"✨" },
+  { zh:"月亮", py:"yuèliang", en:"moon (bonus)", e:"🌙", bonus:true },
+  { zh:"飞机", py:"fēijī",    en:"airplane (bonus)", e:"✈️", bonus:true }
+];
+
+/* each step: plain text, with {中文} marking a tappable phrase */
+const SONG_DAYS = [
+  { t:"Meet the star", sub:"Listen and point", steps:[
+    "Sing the English Twinkle Twinkle together first, so he knows the tune.",
+    "Point up and say {星星} (xīngxing), \"star.\" Make twinkle fingers every time you say it.",
+    "Play the whole song above once while you both do twinkle fingers. No need to sing yet, just listen.",
+    "Game: you say {星星}, and he points up as fast as he can." ]},
+  { t:"Line 1: twinkle, twinkle", sub:"一闪一闪亮晶晶", steps:[
+    "Tap line 1 to hear it, then sing it slowly to the tune: {一闪一闪亮晶晶}.",
+    "Echo game: you sing the line, he sings it back. Do it 3–4 times, getting sillier each time (whisper, big voice, robot voice).",
+    "Do twinkle fingers on every {一闪}." ]},
+  { t:"Line 2: the whole sky", sub:"满天都是小星星", steps:[
+    "Review line 1 once with twinkle fingers.",
+    "Teach {满天都是小星星} with a big arm sweep across the sky.",
+    "Play with {小} (xiǎo), \"little\": tiny fingers and a tiny voice for 小, a huge voice for everything else.",
+    "Sing lines 1 and 2 together twice." ]},
+  { t:"First half at bedtime", sub:"Lines 1–2, lights low", steps:[
+    "Sing lines 1 and 2 at bedtime with the lights down. If you have glow stars or a star nightlight, point to them.",
+    "Fill-in game: sing the line but stop before the last word, {一闪一闪亮晶……}, and let him shout {晶}!",
+    "Then try {满天都是小星……} → {星}!" ]},
+  { t:"Line 3: hanging in the sky", sub:"挂在天上放光明", steps:[
+    "Teach {挂在天上放光明}: reach up high for {天上}, then burst your hands open for {放光明} (giving off light).",
+    "Word of the day: {亮} (liàng), \"bright.\" Flick a light on and off: 亮! Not 亮!",
+    "Sing lines 1–3. It's fine if line 3 is still mumbles." ]},
+  { t:"Line 4: little eyes", sub:"好像许多小眼睛", steps:[
+    "Teach {好像许多小眼睛} with finger circles around your eyes.",
+    "Word of the day: {眼睛} (yǎnjing), \"eyes.\" Game: \"Touch your 眼睛!\" Speed it up, then try touching Dad's 眼睛.",
+    "Sing lines 3 and 4 together." ]},
+  { t:"The whole song", sub:"All six lines with motions", steps:[
+    "Play the whole song above, then sing it all together with every motion.",
+    "The last two lines are a repeat of the first two, so point that out: \"We already know this part!\"",
+    "Let him pick the voice: whisper, opera, dinosaur roar." ]},
+  { t:"Star night", sub:"Take it outside", steps:[
+    "On a clear night, or next time you go camping, find real stars and sing it outside.",
+    "Count stars in Chinese if he's up for it: 一, 二, 三…",
+    "Bonus words: {月亮} (yuèliang) for the moon, and {飞机} (fēijī) for blinking airplane lights. \"Is that a 星星 or a 飞机?\"" ]},
+  { t:"Charlie's show", sub:"He's the teacher now", steps:[
+    "Let Charlie perform the song for Mom, Cam, or a video call with family.",
+    "Ask him to teach the motions to someone else. Teaching it is the best way to lock it in.",
+    "Celebrate! Then keep singing it at bedtime so it sticks." ]}
+];
+
+function songStep(txt){
+  return esc(txt).replace(/\{([^}]+)\}/g, (m, zh) => {
+    const say = zh.replace(/[…\.]+$/,"");
+    return '<button type="button" class="zhs" data-say="' + say + '">' + zh + '</button>';
+  });
+}
+
+function paintSong(){
+  $("#songLyrics").innerHTML = SONG.map(l =>
+    '<button type="button" class="lyric" data-say="' + l.zh + '">' +
+      '<span class="zh">' + l.zh + '</span>' +
+      '<span class="mv">' + l.mv + '<small>' + esc(l.how) + '</small></span>' +
+      '<span class="py">' + esc(l.py) + '</span>' +
+      '<span class="en">' + esc(l.en) + '</span>' +
+    '</button>').join("");
+  $("#songWords").innerHTML = SONG_WORDS.map(w =>
+    '<button type="button" class="word' + (w.bonus ? " bonus" : "") + '" data-say="' + w.zh + '">' +
+      '<span class="e">' + w.e + '</span><span class="zh">' + w.zh + '</span>' +
+      '<span class="py">' + esc(w.py) + '</span><span class="en">' + esc(w.en) + '</span></button>').join("");
+  paintSongDays();
+}
+
+function paintSongDays(){
+  const done = S.songDone || {};
+  $("#songDays").innerHTML = SONG_DAYS.map((d, i) => {
+    const ok = !!done[i];
+    return '<div class="day' + (ok ? " done" : "") + '">' +
+      '<div class="hd"><span class="n">第' + "一二三四五六七八九十"[i] + '天</span>' +
+      '<span class="t">' + esc(d.t) + '<small>' + esc(d.sub) + '</small></span>' +
+      '<button type="button" class="ck" data-songday="' + i + '">' + (ok ? "✓ Done" : "Mark done") + '</button></div>' +
+      '<ul>' + d.steps.map(x => '<li>' + songStep(x) + '</li>').join("") + '</ul></div>';
+  }).join("");
+  const n = SONG_DAYS.filter((_, i) => done[i]).length;
+  $("#songProgTxt").textContent = n + " of " + SONG_DAYS.length + " days done";
+  $("#songProgBar").style.width = (100 * n / SONG_DAYS.length) + "%";
+}
+
+function openSong(){ paintSong(); show("song"); }
+
+$("#song").addEventListener("click", e => {
+  const ck = e.target.closest("[data-songday]");
+  if (!ck) return;
+  const i = ck.dataset.songday;
+  S.songDone = Object.assign({}, S.songDone);
+  if (S.songDone[i]) delete S.songDone[i]; else S.songDone[i] = Date.now();
+  save();
+  paintSongDays();
+});
+$("#songPlay").onclick = () => sayQueue(SONG.map(l => l.zh));
+$("#songStop").onclick = () => { try { stopClip(); } catch(e){} try { speechSynthesis.cancel(); } catch(e){} };
 
 /* boot */
 $("#rate").value = S.rate;
