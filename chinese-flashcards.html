@@ -323,6 +323,12 @@ dialog h3{font-family:var(--han);margin:0 0 18px;font-size:1.2rem;font-weight:60
 .g-dir button{border:2px solid var(--line);background:var(--paper);border-radius:8px;padding:10px 6px;color:var(--ink);font-size:.86rem;line-height:1.35}
 .g-dir button b{display:block;font-size:1rem}
 .g-dir button[aria-pressed="true"]{border-color:var(--go);background:color-mix(in srgb,var(--go) 22%,var(--card));color:var(--ink)}
+.g-who{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.g-who button{border:2px solid var(--line);background:var(--paper);border-radius:8px;padding:6px 2px 5px;color:var(--ink);font-size:.72rem;line-height:1.2;display:flex;flex-direction:column;align-items:center}
+.g-who button svg{width:54px;height:54px}
+.g-who button b{font-family:var(--han);font-size:.9rem;font-weight:500;display:block}
+.g-who button[aria-pressed="true"]{border-color:var(--go);background:color-mix(in srgb,var(--go) 22%,var(--card))}
+#gShooter{position:absolute;inset:0;z-index:1}
 .bubble .big{font-size:1.6rem;font-weight:600;display:block;line-height:1.25}
 .g-card .gl .glzh{font-family:var(--han);font-size:1.15rem;display:block}
 .villain .lid{transform-origin:50px 46px;transform:scaleY(.25);transition:transform .15s}
@@ -651,6 +657,8 @@ h3.sh + p{margin:0 0 12px;color:var(--ink-2);font-size:.88rem}
   <div class="g-setup" id="gSetup">
     <label for="gName">Child's name</label>
     <input id="gName" type="text" autocomplete="off" autocapitalize="words" placeholder="Charlie" maxlength="20">
+    <label>Who shoots the cards?</label>
+    <div class="g-who" id="gWho"></div>
     <label>How to play</label>
     <div class="g-dir" id="gDir">
       <button type="button" data-dir="zh2en"><b>中文 → English</b>Dino says it in Chinese. Tapping a picture says it in English.</button>
@@ -660,38 +668,7 @@ h3.sh + p{margin:0 0 12px;color:var(--ink-2);font-size:.88rem}
   <div class="g-cards" id="gCards"></div>
   <div class="g-gun" id="gGun" hidden>
     <div class="g-gunwrap">
-      <svg class="villain" viewBox="0 0 132 132" aria-hidden="true">
-        <g stroke="#1E2A33" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
-          <!-- cape -->
-          <path d="M28 62 Q16 100 14 122 l10-7 8 8 9-8 9 8 9-8 9 8 8-8 Q72 98 70 62 Z" fill="#3A2B52"/>
-          <!-- body / suit -->
-          <path d="M32 64 Q50 56 68 64 L72 108 Q50 116 28 108 Z" fill="#7B4FB8"/>
-          <path d="M30 92 h42" stroke-width="5" stroke="#1E2A33"/>
-          <path d="M47 87 l6 0 -4 5 5 0 -8 8 2-6 -4 0z" fill="#F2B84B" stroke-width="1.5"/>
-          <!-- legs -->
-          <path d="M36 108 v14 h12 v-10 M56 110 v12 h12 v-14" fill="#5A3A8A"/>
-          <!-- arms reaching to the blaster grip (hand at 112,109) -->
-          <path d="M64 70 Q92 72 106 104" fill="none" stroke="#1E2A33" stroke-width="11"/>
-          <path d="M64 70 Q92 72 106 104" fill="none" stroke="#7B4FB8" stroke-width="7"/>
-          <path d="M58 76 Q86 96 104 112" fill="none" stroke="#1E2A33" stroke-width="11"/>
-          <path d="M58 76 Q86 96 104 112" fill="none" stroke="#7B4FB8" stroke-width="7"/>
-          <!-- head: green alien in a bubble helmet -->
-          <circle cx="50" cy="40" r="26" fill="#CDEAF5" fill-opacity=".55"/>
-          <path d="M34 22 l-6-14 12 9 M66 22 l6-14 -12 9" fill="#E8553E"/>
-          <ellipse cx="50" cy="44" rx="18" ry="17" fill="#8FD14F"/>
-          <!-- one big angry eye -->
-          <circle cx="50" cy="42" r="8" fill="#FFE27A"/>
-          <circle cx="51" cy="43" r="3.5" fill="#1E2A33" stroke="none"/>
-          <path class="lid" d="M41 38 Q50 30 59 38 L59 34 L41 34 Z" fill="#8FD14F" stroke="none"/>
-          <path d="M38 31 L60 37" stroke-width="3.5"/>
-          <!-- grumpy grin with one tooth -->
-          <path d="M41 53 Q50 49 59 54" fill="none"/>
-          <path d="M47 51.5 l2 4 2-4.4" fill="#fff" stroke-width="1.5"/>
-          <!-- helmet antenna -->
-          <path d="M50 14 v-9" fill="none"/><circle cx="50" cy="4" r="3.5" fill="#E8553E"/>
-          <path d="M33 30 Q38 20 48 18" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2.5"/>
-        </g>
-      </svg>
+      <div id="gShooter"></div>
     <svg id="gBlaster" viewBox="0 0 86 96" aria-hidden="true">
       <g class="flash"><circle cx="43" cy="4" r="11" fill="#FFE27A"/><circle cx="43" cy="4" r="6" fill="#fff"/></g>
       <g stroke="#1E2A33" stroke-width="2.5" stroke-linejoin="round">
@@ -1082,7 +1059,7 @@ function save(){
 /* ---------- cloud sync helpers (used by the Firebase module at the bottom) ---------- */
 // voiceURI stays on each device: every phone and computer has different voices.
 const LOCAL_ONLY = ["voiceURI"];
-const SETTING_KEYS = ["rate","autoplay","dir","emoji","newPerDay","front","back","songDone","kidName","gameDir"];
+const SETTING_KEYS = ["rate","autoplay","dir","emoji","newPerDay","front","back","songDone","kidName","gameDir","shooter"];
 
 function cloudCopy(){
   const o = JSON.parse(JSON.stringify(S));
@@ -2896,7 +2873,113 @@ function gPaintStars(){
   $("#gStars").innerHTML = G.order.map((_, i) => '<span class="' + (i < G.score ? "" : "off") + '">⭐</span>').join("");
 }
 
+const SHOOTERS = {
+  alien:  { zh:"坏蛋大王", en:"Bad Guy King", svg:`<g stroke="#1E2A33" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+          <!-- cape -->
+          <path d="M28 62 Q16 100 14 122 l10-7 8 8 9-8 9 8 9-8 9 8 8-8 Q72 98 70 62 Z" fill="#3A2B52"/>
+          <!-- body / suit -->
+          <path d="M32 64 Q50 56 68 64 L72 108 Q50 116 28 108 Z" fill="#7B4FB8"/>
+          <path d="M30 92 h42" stroke-width="5" stroke="#1E2A33"/>
+          <path d="M47 87 l6 0 -4 5 5 0 -8 8 2-6 -4 0z" fill="#F2B84B" stroke-width="1.5"/>
+          <!-- legs -->
+          <path d="M36 108 v14 h12 v-10 M56 110 v12 h12 v-14" fill="#5A3A8A"/>
+          <!-- arms reaching to the blaster grip (hand at 112,109) -->
+          <path d="M64 70 Q92 72 106 104" fill="none" stroke="#1E2A33" stroke-width="11"/>
+          <path d="M64 70 Q92 72 106 104" fill="none" stroke="#7B4FB8" stroke-width="7"/>
+          <path d="M58 76 Q86 96 104 112" fill="none" stroke="#1E2A33" stroke-width="11"/>
+          <path d="M58 76 Q86 96 104 112" fill="none" stroke="#7B4FB8" stroke-width="7"/>
+          <!-- head: green alien in a bubble helmet -->
+          <circle cx="50" cy="40" r="26" fill="#CDEAF5" fill-opacity=".55"/>
+          <path d="M34 22 l-6-14 12 9 M66 22 l6-14 -12 9" fill="#E8553E"/>
+          <ellipse cx="50" cy="44" rx="18" ry="17" fill="#8FD14F"/>
+          <!-- one big angry eye -->
+          <circle cx="50" cy="42" r="8" fill="#FFE27A"/>
+          <circle cx="51" cy="43" r="3.5" fill="#1E2A33" stroke="none"/>
+          <path class="lid" d="M41 38 Q50 30 59 38 L59 34 L41 34 Z" fill="#8FD14F" stroke="none"/>
+          <path d="M38 31 L60 37" stroke-width="3.5"/>
+          <!-- grumpy grin with one tooth -->
+          <path d="M41 53 Q50 49 59 54" fill="none"/>
+          <path d="M47 51.5 l2 4 2-4.4" fill="#fff" stroke-width="1.5"/>
+          <!-- helmet antenna -->
+          <path d="M50 14 v-9" fill="none"/><circle cx="50" cy="4" r="3.5" fill="#E8553E"/>
+          <path d="M33 30 Q38 20 48 18" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2.5"/>
+        </g>` },
+  robot:  { zh:"机器人", en:"Robot", svg:`<g stroke="#1E2A33" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M36 106 v18 h13 v-18 M54 106 v18 h13 v-18" fill="#8A98A3"/>
+<rect x="28" y="60" width="46" height="48" rx="8" fill="#B8C4CC"/>
+<rect x="36" y="70" width="30" height="20" rx="3" fill="#2E3B44"/>
+<circle cx="43" cy="80" r="3" fill="#E8553E" stroke="none"/><circle cx="51" cy="80" r="3" fill="#F2B84B" stroke="none"/><circle cx="59" cy="80" r="3" fill="#6CC277" stroke="none"/>
+<path d="M36 98 h30" stroke-dasharray="3 4"/>
+<path d="M64 70 Q92 72 106 104" fill="none" stroke="#1E2A33" stroke-width="11"/>
+<path d="M64 70 Q92 72 106 104" fill="none" stroke="#B8C4CC" stroke-width="7"/>
+<path d="M58 76 Q86 96 104 112" fill="none" stroke="#1E2A33" stroke-width="11"/>
+<path d="M58 76 Q86 96 104 112" fill="none" stroke="#B8C4CC" stroke-width="7"/>
+<rect x="46" y="52" width="10" height="9" fill="#8A98A3"/>
+<rect x="26" y="16" width="50" height="38" rx="9" fill="#C9D4DB"/>
+<rect x="32" y="24" width="38" height="18" rx="9" fill="#1E2A33"/>
+<circle cx="42" cy="33" r="5" fill="#5FE3F0" stroke="none"/><circle cx="60" cy="33" r="5" fill="#5FE3F0" stroke="none"/>
+<path d="M40 48 h22" />
+<path d="M51 16 v-9" fill="none"/><circle cx="51" cy="5" r="4" fill="#E8553E"/>
+<path d="M26 30 h-5 v10 h5 M76 30 h5 v10 h-5" fill="#8A98A3"/>
+</g>` },
+  cat:    { zh:"太空猫", en:"Space Cat", svg:`<g stroke="#1E2A33" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M28 100 Q8 100 10 80 Q12 70 20 74" fill="none" stroke="#1E2A33" stroke-width="9"/>
+<path d="M28 100 Q8 100 10 80 Q12 70 20 74" fill="none" stroke="#F29A3B" stroke-width="5"/>
+<path d="M36 106 v16 h13 v-14 M55 108 v14 h13 v-16" fill="#EEF2F5"/>
+<path d="M30 64 Q50 56 70 64 L72 108 Q50 116 28 108 Z" fill="#EEF2F5"/>
+<rect x="40" y="76" width="20" height="14" rx="3" fill="#3FA7D6"/>
+<circle cx="50" cy="83" r="3" fill="#F2B84B" stroke="none"/>
+<path d="M64 70 Q92 72 106 104" fill="none" stroke="#1E2A33" stroke-width="11"/>
+<path d="M64 70 Q92 72 106 104" fill="none" stroke="#EEF2F5" stroke-width="7"/>
+<path d="M58 76 Q86 96 104 112" fill="none" stroke="#1E2A33" stroke-width="11"/>
+<path d="M58 76 Q86 96 104 112" fill="none" stroke="#EEF2F5" stroke-width="7"/>
+<circle cx="50" cy="38" r="27" fill="#CDEAF5" fill-opacity=".5"/>
+<path d="M33 28 L35 12 L46 24 Z M67 28 L65 12 L54 24 Z" fill="#F29A3B"/>
+<ellipse cx="50" cy="40" rx="19" ry="17" fill="#F29A3B"/>
+<path d="M50 24 v6 M44 25 l2 5 M56 25 l-2 5" stroke="#C46A18" stroke-width="2"/>
+<ellipse cx="43" cy="38" rx="3.5" ry="4.5" fill="#6CC277"/><ellipse cx="57" cy="38" rx="3.5" ry="4.5" fill="#6CC277"/>
+<circle cx="43.5" cy="38.5" r="1.6" fill="#1E2A33" stroke="none"/><circle cx="57.5" cy="38.5" r="1.6" fill="#1E2A33" stroke="none"/>
+<path d="M48 45 h4 l-2 2.5 Z" fill="#F4A3A0" stroke-width="1.5"/>
+<path d="M50 47.5 q-3 4 -6 2 M50 47.5 q3 4 6 2" fill="none" stroke-width="2"/>
+<path d="M40 45 h-10 M40 48 l-9 3 M60 45 h10 M60 48 l9 3" stroke-width="1.5"/>
+<path d="M32 26 Q38 16 48 15" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2.5"/>
+</g>` },
+  pirate: { zh:"海盗", en:"Pirate", svg:`<g stroke="#1E2A33" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M36 106 v16 h13 v-14 M55 108 v14 h13 v-16" fill="#2F4A6B"/>
+<path d="M30 64 Q50 56 70 64 L72 108 Q50 116 28 108 Z" fill="#B23A34"/>
+<path d="M44 62 L50 80 L56 62" fill="#F3EBDD"/>
+<path d="M30 94 h42" stroke-width="6" stroke="#5A3A22"/>
+<rect x="45" y="90" width="10" height="8" rx="1" fill="#F2B84B" stroke-width="2"/>
+<path d="M64 70 Q92 72 106 104" fill="none" stroke="#1E2A33" stroke-width="11"/>
+<path d="M64 70 Q92 72 106 104" fill="none" stroke="#B23A34" stroke-width="7"/>
+<path d="M58 76 Q86 96 104 112" fill="none" stroke="#1E2A33" stroke-width="11"/>
+<path d="M58 76 Q86 96 104 112" fill="none" stroke="#B23A34" stroke-width="7"/>
+<ellipse cx="50" cy="42" rx="18" ry="18" fill="#F2C9A0"/>
+<path d="M33 46 Q34 64 50 64 Q66 64 67 46 Q60 54 50 54 Q40 54 33 46 Z" fill="#6B3E22"/>
+<path d="M30 30 Q50 20 70 30 L74 34 Q50 26 26 34 Z" fill="#1E2A33"/>
+<path d="M28 32 Q30 6 50 6 Q70 6 72 32 Q50 24 28 32 Z" fill="#1E2A33"/>
+<circle cx="50" cy="17" r="4.5" fill="#F3EBDD" stroke="none"/>
+<path d="M47 23 l6 0" stroke="#F3EBDD" stroke-width="2"/>
+<path d="M32 36 L66 44" stroke-width="2"/>
+<ellipse cx="57" cy="41" rx="5" ry="4.5" fill="#1E2A33"/>
+<circle cx="43" cy="41" r="3" fill="#1E2A33" stroke="none"/>
+<path d="M38 35 L47 37" stroke-width="3"/>
+<path d="M43 52 Q50 56 57 51" fill="none"/>
+<path d="M50 53.5 l2 3.5 2-4" fill="#fff" stroke-width="1.5"/>
+<circle cx="31" cy="48" r="2.5" fill="#F2B84B" stroke-width="1.5"/>
+</g>` }
+};
+function gShooterKey(){ return SHOOTERS[S.shooter] ? S.shooter : "alien"; }
+function gShooterSvg(cls, key){
+  return '<svg class="' + cls + '" viewBox="0 0 132 132" aria-hidden="true">' + SHOOTERS[key].svg + '</svg>';
+}
+function gPaintShooter(){ $("#gShooter").innerHTML = gShooterSvg("villain", gShooterKey()); }
+
 function gPaintSetup(){
+  $("#gWho").innerHTML = Object.keys(SHOOTERS).map(k =>
+    '<button type="button" data-sh="' + k + '" aria-pressed="' + (k === gShooterKey()) + '">' +
+      gShooterSvg("", k) + '<b>' + SHOOTERS[k].zh + '</b>' + esc(SHOOTERS[k].en) + '</button>').join("");
+  gPaintShooter();
   $("#gName").value = S.kidName || "";
   document.querySelectorAll("#gDir [data-dir]").forEach(b => b.setAttribute("aria-pressed", b.dataset.dir === gDir()));
 }
@@ -3087,6 +3170,10 @@ $("#gameOpen").onclick = openGame;
 $("#gName").addEventListener("input", () => {
   S.kidName = $("#gName").value.trim(); save();
   if (!G) gBubble(DINO.hello());
+});
+$("#gWho").addEventListener("click", e => {
+  const b = e.target.closest("[data-sh]"); if (!b) return;
+  S.shooter = b.dataset.sh; save(); gPaintSetup();
 });
 $("#gDir").addEventListener("click", e => {
   const b = e.target.closest("[data-dir]"); if (!b) return;
